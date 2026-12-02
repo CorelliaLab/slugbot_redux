@@ -1,0 +1,3 @@
+1-touch-rules-make-a-slug	5.20	17.23	1x
+2-starve-relay-migrate	20.43	42.73	2x
+3-each-robot-builds-its-own-map	45.93	50.93	1x

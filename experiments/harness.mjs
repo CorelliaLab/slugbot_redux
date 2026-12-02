@@ -13,6 +13,7 @@ const EXPOSE = {
   'v1-touch-slug.html': `globalThis.__sim={P,opt,step,build,com,get U(){return U},get S(){return S},set S(v){S=v},get t(){return t}};`,
   'v2-life-cycle.html': `globalThis.__sim={P,opt,step,build,com,STG,get U(){return U},get G(){return G},get F(){return F},get t(){return t},get cycle(){return cycle}};`,
   'v3-decentralized.html': `globalThis.__sim={P,opt,step,build,setStage,score,components,STG,get U(){return U},get env(){return env},get t(){return t},get AW(){return AW},get AH(){return AH},setTrueComp(c){trueComp=c}};`,
+  'v4-relay-cycle.html': `globalThis.__sim={P,opt,step,build,score,components,STG,makeBrain,observe,get BRAIN(){return BRAIN},set BRAIN(b){BRAIN=b},get U(){return U},get env(){return env},get t(){return t},get AW(){return AW},set AW(v){AW=v},get AH(){return AH},set AH(v){AH=v},get Math(){return Math},setTrueComp(c){trueComp=c}};`,
 };
 
 function stubs() {
@@ -55,10 +56,15 @@ export function loadSim(file, { seed = null } = {}) {
 }
 
 // Run a sim for `seconds` of sim time at 120 Hz, calling onTick(sim, t) every `every` seconds.
+// If onTick returns true, the run stops early.
 export function run(sim, seconds, every = 1, onTick = null) {
   const dt = 1 / 120, steps = Math.round(seconds / dt), k = Math.max(1, Math.round(every / dt));
-  for (let i = 1; i <= steps; i++) { sim.step(dt); if (onTick && i % k === 0) onTick(sim, i * dt); }
+  for (let i = 1; i <= steps; i++) { sim.step(dt); if (onTick && i % k === 0 && onTick(sim, i * dt) === true) return; }
 }
 
 export const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN);
-export const std = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
+// Sample standard deviation (n - 1), as reported in the paper.
+export const std = (a) => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+// 95% confidence half-width of the mean (normal approximation; t for small n).
+const T95 = { 2: 12.71, 3: 4.30, 4: 3.18, 5: 2.78, 6: 2.57, 7: 2.45, 8: 2.36, 9: 2.31, 10: 2.26 };
+export const ci95 = (a) => (a.length < 2 ? 0 : (T95[a.length] || 1.96) * std(a) / Math.sqrt(a.length));

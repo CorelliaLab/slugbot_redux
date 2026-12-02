@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold</title>
-<meta name="description" content="A perspective on touch-only swarm robots that aggregate, crawl as a slug and sporulate like Dictyostelium. Simulations, sweeps, a no-custom-PCB hardware design and an AI-agent brief.">
-<meta property="og:title" content="Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold">
+<title>Slugbot v2</title>
+<meta name="description" content="Perspective v2: touch-first swarm robots that starve, relay click waves, crawl as a slug toward light and scatter like Dictyostelium. Simulations, sweeps, a corrected hardware design and an AI-agent brief.">
+<meta property="og:title" content="Slugbot v2: A Touch-First Swarm That Starves, Relays and Migrates Like a Slime Mold">
 <meta property="og:image" content="figures/fig_teaser.png">
 <style>
   :root{
@@ -38,7 +38,7 @@
   h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
   p{margin:0 0 1em}
   .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:block;transition:transform .15s,border-color .15s}
   a.card:hover{transform:translateY(-2px);border-color:var(--teal)}
   .card{display:flex;flex-direction:column}
@@ -73,73 +73,93 @@
 <main>
 
 <header>
-  <div class="kicker sans">Perspective · November 28, 2026</div>
-  <h1>Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold</h1>
-  <p class="tagline">Wheeled robots that can only feel their neighbors gather, crawl as one slug, and scatter again, with no leader and no map.</p>
+  <div class="kicker sans">Perspective v2 · December 2, 2026</div>
+  <h1>Slugbot v2: A Touch-First Swarm That Starves, Relays and Migrates Like a Slime Mold</h1>
+  <p class="tagline">Wheeled robots that share nothing but contact feed, starve, relay click waves into a mound, crawl as one slug toward the light, and scatter again, with no leader and no shared map.</p>
   <div class="authors sans">
     <span class="nw">Von Simmons<sup>*</sup></span> &nbsp;·&nbsp;
     <span class="nw">Claude Opus 5.5<sup>†</sup></span><br>
-    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/slugbot/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation, medium reasoning effort)</span>
+    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/slugbot_redux/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation, medium reasoning effort)</span>
   </div>
   <div class="buttons sans">
     <a class="btn" href="slugbot-perspective.pdf">Paper (PDF)</a>
     <a class="btn alt" href="#video">Video</a>
     <a class="btn alt" href="#sims">Simulations</a>
+    <a class="btn alt" href="#v1">What changed from v1</a>
     <a class="btn alt" href="#inspirations">Inspirations</a>
-    <a class="btn alt" href="review.html">Self-review</a>
-    <a class="btn alt" href="https://github.com/CorelliaLab/slugbot">Code &amp; build docs</a>
+    <a class="btn alt" href="v1-review.html">v1 review</a>
+    <a class="btn alt" href="https://github.com/CorelliaLab/slugbot_redux">Code &amp; build docs</a>
   </div>
 </header>
 
 <figure>
-  <img class="light" src="figures/fig_teaser.png" alt="Teaser: robots aggregate, migrate as a teardrop slug, and scatter as spores">
-  <figcaption>Each robot has an eight-sector touch ring and nothing else for sensing its neighbors. Simple contact rules turn a loose crowd into a teardrop slug that crawls toward food.</figcaption>
+  <img class="light" src="figures/fig_teaser.png" alt="Teaser: hungry robots stream into a mound, migrate as a slug toward a lamp, and leave a stalk while spores scatter">
+  <figcaption>One run of the v4 simulation. Every decision is made by a closed brain function that sees only touch, contact IDs, messages from touching robots, a compass, its own clock, two microphones and simple food and light sensors.</figcaption>
 </figure>
 
 <h2>Abstract</h2>
 <div class="abstract">
-The social amoeba <i>Dictyostelium discoideum</i> spends part of its life as thousands of independent cells and part as a single crawling slug, with no cell in charge. We ask how much of that life cycle a robot swarm can reproduce if each robot can only <em>touch</em> its neighbors. We describe a small set of local rules, built around eight bumper sectors and a contact target that depends on distance from the blob's center, under which wheeled robots hold still inside the mass, crawl along its edge, and together migrate as a teardrop-shaped slug. We extend the rules to the full cycle of foraging, aggregation by clicking sounds, migration, "stalk" growth and sporulation, and then remove the last central component: each robot builds its own map of the blob from contact lists passed only between touching neighbors. In simulation the maps stay complete until messages become rarer than about one per second. This is a perspective, not a result: we release three browser simulations, parameter sweeps, a $118-per-robot hardware design without custom electronics, and a brief written for AI coding agents, so that anyone inspired can pick the project up and keep going.
+The social amoeba <i>Dictyostelium discoideum</i> lives alone while food lasts and, when it runs out, gathers into a crawling slug with no cell in charge. We ask how much of that cycle a robot swarm can reproduce when its only shared medium is physical contact. This is version 2 of the perspective, rebuilt from a five-reviewer self-review of version 1. Each robot's decisions now pass through one function that sees only an observation object (touch, contact IDs, gossiped messages, compass, its own clock, two microphones, food and light sensors), and a test runs that function in an empty context to prove it reads nothing else. Starvation, not food, triggers aggregation: hungry robots relay click pulses as excitable waves with a refractory period, and streams form toward the first pacemaker. Robots build private maps of the mound from contact lists passed only between touching neighbors, turn slug when their own map stops growing, and crawl toward a lamp. On their own maps, slugs move as fast as with an oracle's true center (0.214 vs. 0.207 of wheel speed at <i>N</i>&nbsp;=&nbsp;50, ten seeds). The message rate the maps need roughly follows a hop-count law, <i>f*</i>&nbsp;∝&nbsp;<i>h</i>/(2<i>T</i>(1&minus;<i>p</i>)), measured at 9 combinations of swarm size and message lifetime. Full life cycles succeed in 55% of runs on own maps and 70% with an oracle, a difference within the noise of 40 runs; most failures come from recruitment, not maps, because only about two thirds of the swarm ever join a slug. This is a perspective, not a result: we release four browser simulations, the sweeps behind every number, a corrected hardware design, and a brief for AI coding agents.
 </div>
 
 <h2 id="video">Video</h2>
 <video controls playsinline preload="metadata" poster="media/poster.jpg">
   <source src="media/slugbot.mp4" type="video/mp4">
 </video>
-<figcaption>About a minute: the touch rules, the full life cycle, and each robot's own map of the blob. Rendered directly from the simulations.</figcaption>
+<figcaption>The touch rules, then one full v2 life cycle: starvation, relay waves, the mound, each robot's own map, the slug crawling to the light, the stalk and the spores. Rendered directly from the simulations.</figcaption>
 
 <h2 id="sims">Try it in your browser</h2>
-<p>Start with v3, the newest. All three are single HTML files with sliders for every parameter, and they run on a phone.</p>
+<p>Start with v4, the headline simulation. Every file is a single HTML page with sliders for every parameter, and they run on a phone. Tap a robot in v4 to see its private map, and flip the oracle switch to compare.</p>
 <div class="grid sans">
-  <a class="card featured" href="sims/v3-decentralized.html"><div class="tag">v3 <span class="badge">Latest</span></div><h3>No central planner</h3><p>Touch-only gossip builds each robot's map. Clicking sounds call the swarm together. Tap a robot to see its map.</p><span class="go">Run the simulation →</span></a>
-  <a class="card" href="sims/v2-life-cycle.html"><div class="tag">v2</div><h3>The life cycle</h3><p>Forage, aggregate, migrate, grow a "stalk", sporulate, repeat, with a central oracle.</p><span class="go">Open →</span></a>
-  <a class="card" href="sims/v1-touch-slug.html"><div class="tag">v1</div><h3>Touch rules → slug</h3><p>Interior robots brake, edge robots crawl toward the scent. Watch a blob turn into a teardrop.</p><span class="go">Open →</span></a>
+  <a class="card featured" href="sims/v4-relay-cycle.html"><div class="tag">v4 <span class="badge">Latest</span></div><h3>Starve, relay, migrate</h3><p>Hungry robots relay click waves into a mound, turn slug when their own map stops growing, crawl to a lamp, and leave a stalk behind.</p><span class="go">Run the simulation →</span></a>
+  <a class="card" href="sims/v1-touch-slug.html"><div class="tag">v1</div><h3>Touch rules → slug</h3><p>Interior robots brake, edge robots crawl. Watch a blob turn into a teardrop. The source of the shape figure.</p><span class="go">Open →</span></a>
+  <a class="card" href="sims/v3-decentralized.html"><div class="tag">v3 (v1 era)</div><h3>Earlier decentralized cycle</h3><p>Kept for comparison. The v1 review found it read global state; v4 replaces it.</p><span class="go">Open →</span></a>
+  <a class="card" href="sims/v2-life-cycle.html"><div class="tag">v2 (v1 era)</div><h3>Life cycle with an oracle</h3><p>The first full cycle, with a central planner. Kept for comparison.</p><span class="go">Open →</span></a>
 </div>
 
 <h2>What we found</h2>
+<figure class="narrow">
+  <img class="light" src="figures/fig_waves.png" alt="Relay waves and streams during aggregation">
+  <figcaption>Starvation, not food, starts aggregation. Hungry robots relay click pulses once and then go quiet for a few seconds, so waves sweep outward from the first pacemaker and robots stream toward it.</figcaption>
+</figure>
 <div class="two">
-  <figure style="margin:0"><img class="light" src="figures/fig_slug_tradeoff.png" alt="Slug shape vs speed"><figcaption>More tail lag makes a longer slug (L/W 1.1 → 2.0) but a slower one.</figcaption></figure>
-  <figure style="margin:0"><img class="light" src="figures/fig_maps_vs_comms.png" alt="Map quality vs communication"><figcaption>Touch-only maps survive 60% message loss but fall apart below about one message per second.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_map_snapshot.png" alt="One robot's own map of the mound"><figcaption>One robot's private map, assembled only from contact lists passed between touching neighbors. On such maps, slugs crawl as fast as with an oracle's true center.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_maps_vs_comms.png" alt="Map quality vs loss, rate, drift and pairing error"><figcaption>Maps survive heavy message loss but not slow messages. Misidentified contacts bend the map, so pairing error is the number a hardware build has to beat.</figcaption></figure>
+</div>
+<div class="two" style="margin-top:16px">
+  <figure style="margin:0"><img class="light" src="figures/fig_scaling.png" alt="Hop-count law for the message rate"><figcaption>The message rate the maps need grows with hop distance and falls with message lifetime, as a simple hop-count law predicts. The constant is fitted, not derived.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_cycle_outcomes.png" alt="Life-cycle outcomes"><figcaption>Full life cycles from starvation, 40 runs per condition. Own maps succeed in 55% of runs and the oracle in 70%, within the noise; without relay, 5%. Most failures reach the lamp with fewer than half the swarm.</figcaption></figure>
 </div>
 <figure class="narrow">
-  <img class="light" src="figures/fig_map_snapshot.png" alt="One robot's believed map of the blob">
-  <figcaption>One robot's own map of the blob, assembled only from contact lists passed hand to hand.</figcaption>
+  <img class="light" src="figures/fig_slug_tradeoff.png" alt="Slug shape vs speed">
+  <figcaption>From v1, re-run with ten seeds: more tail lag makes a longer slug, but a slower one.</figcaption>
 </figure>
 
+<h2 id="v1">What changed from v1</h2>
+<p>Version 1 was reviewed by five fresh reviewer agents and a meta-reviewer. Their reviews are published unedited on the <a href="v1-review.html">v1 review page</a>, and <a href="https://github.com/CorelliaLab/slugbot_redux/blob/main/reviews/RESPONSE.md"><code>reviews/RESPONSE.md</code></a> answers every point. The main changes:</p>
+<ul>
+  <li><b>A sensing contract enforced in code.</b> All robot logic lives in one closed function. A test runs it in an empty JavaScript context and checks that a whole life cycle comes out identical. v1's decentralized sim had quietly read food positions, a global clock and the swarm size.</li>
+  <li><b>Biology in the right order.</b> Starvation triggers aggregation through an excitable relay with a refractory period; slug onset needs no knowledge of the swarm size; the slug seeks light; front robots stay behind as a stalk.</li>
+  <li><b>Numbers that can fail.</b> Ten seeds per result, outcome metrics against ground truth, and comparisons with an oracle, slow messages and no relay. Every number in the paper is generated by a script.</li>
+  <li><b>"Touch-first", not "touch-only".</b> The robots also use a compass, microphones and light and food sensors, and the paper says so in a table.</li>
+  <li><b>Hardware errata fixed</b>, related work and a novelty statement added.</li>
+</ul>
+
 <h2>Build one</h2>
-<p>The hardware starting point uses off-the-shelf parts and no custom PCB: a mecanum chassis, an ESP32-S3, and eight Velostat pressure sectors on a bumper ring. The first build uses an overhead camera as a stand-in for senses touch can't yet provide, for about <b>$118 per robot</b>; the decentralized version drops the camera and adds two microphones, a piezo clicker and an IMU for about $40 more.</p>
+<p>The hardware starting point uses off-the-shelf parts and no custom PCB: a mecanum chassis, an ESP32-S3, and eight Velostat pressure sectors on a bumper ring. The first build uses an overhead camera as a stand-in for senses touch can't yet provide, for about <b>$121 per robot</b>; the decentralized build drops the camera and adds two microphones, a piezo clicker, an IMU and light sensors for about <b>$164</b>. v2 fixes the v1 errata (speed headroom, pin conflicts, power budget, battery protection). The diagrams below are from v1; the pin table in the design notes is current.</p>
 <div class="two">
-  <figure style="margin:0"><img class="light" src="figures/hw_architecture.png" alt="System architecture"><figcaption>System architecture.</figcaption></figure>
-  <figure style="margin:0"><img class="light" src="figures/hw_mechanical.png" alt="Mechanical layout"><figcaption>Mechanical layout.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/hw_architecture.png" alt="System architecture"><figcaption>System architecture (v1 diagram).</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/hw_mechanical.png" alt="Mechanical layout"><figcaption>Mechanical layout (v1 diagram).</figcaption></figure>
 </div>
-<p style="margin-top:16px">Full notes, pin tables, wiring and the bill of materials are in <a href="https://github.com/CorelliaLab/slugbot/tree/main/hardware"><code>hardware/</code></a>.</p>
+<p style="margin-top:16px">Full notes, pin tables, wiring, power and the bill of materials are in <a href="https://github.com/CorelliaLab/slugbot_redux/tree/main/hardware"><code>hardware/</code></a>. The first thing to measure on real robots is how often radio pairing names the wrong neighbor.</p>
 
 <h2>Use it with your AI agent</h2>
 <div class="note">
-<p>This repo is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/slugbot/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the idea, the rules that worked and the ones that didn't, the open questions, and good first tasks.</p>
-<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/slugbot
-cd slugbot
+<p>This repo is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/slugbot_redux/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the idea, the sensing contract, the rules, the house rules and nine open questions; <a href="https://github.com/CorelliaLab/slugbot_redux/blob/main/HOW_TO_REVIEW.md"><code>HOW_TO_REVIEW.md</code></a> is a guide for reviewing it.</p>
+<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/slugbot_redux
+cd slugbot_redux
 # then tell your agent:
-"Read AGENTS.md, run the sweeps, and pick an open question."</code></pre>
+"Read AGENTS.md, run the tests, and pick an open question."</code></pre>
 </div>
 
 <h2 id="inspirations">Inspirations</h2>
@@ -174,23 +194,24 @@ cd slugbot
 <figcaption>Sketches by Von Simmons from the original pitch: touch pixels around a wheeled robot, contact readings, the conglomerate, a shared heading, and the center-of-mass "magnetic" pull. The reference slides at the end show third-party work (the video and paper above, plus parts photos), which belongs to its creators.</figcaption>
 
 <h2>Related work to spark ideas</h2>
-<p>Not a survey, just things that are fun to read next to this one: Kilobots and their thousand-robot self-assembly, particle robots that move only as a collective, the Slimebot, Amoebots, M-Blocks, smarticles, morphogenetic swarms, and of course the slime molds themselves, from <i>Dictyostelium</i> signaling to <i>Physarum</i> solving a maze. The paper has the references.</p>
+<p>Not a survey, just things that are fun to read next to this one: Kilobots and their thousand-robot self-assembly, particle robots that move only as a collective, the Slimebot, Amoebots, M-Blocks, smarticles, mergeable nervous systems, morphogenetic swarms, and of course the slime molds themselves, from cAMP waves in <i>Dictyostelium</i> to <i>Physarum</i> solving a maze. The paper has the references and says what we think is new here.</p>
 
 <h2>A note on how this was made</h2>
-<p>The idea is an old undergraduate research project. The simulations, sweeps, hardware design, figures, video and this page were built in conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author chose the direction, judged the behavior, and made the calls. We say this plainly because it is part of the point: trying an idea is now cheap enough that shelved ideas are worth sharing.</p>
+<p>The idea is an old undergraduate research project. The simulations, sweeps, hardware design, figures, video and this page were built in conversation with Claude Opus 5.5 (Anthropic), which wrote the implementation. The human author chose the direction, judged the behavior, and made the calls. Version 1 was then reviewed by fresh instances of the same model with no memory of building it, and this version is the answer to that review. We say this plainly because it is part of the point: trying an idea, criticizing it and trying again is now cheap enough that shelved ideas are worth sharing.</p>
 
 <h2>Citation</h2>
-<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{slugbot2026,
-  title  = {Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold},
+<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{slugbot2026v2,
+  title  = {Slugbot v2: A Touch-First Swarm That Starves, Relays and Migrates Like a Slime Mold},
   author = {Simmons, Von and {Claude Opus 5.5}},
   year   = {2026},
-  month  = nov,
-  note   = {Perspective},
-  url    = {https://corellialab.github.io/slugbot/}
+  month  = dec,
+  note   = {Perspective, version 2},
+  url    = {https://corellialab.github.io/slugbot_redux/}
 }</code></pre>
 
 <footer class="sans">
-  Code under <a href="https://github.com/CorelliaLab/slugbot/blob/main/LICENSE">MIT</a>; text, figures and video under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.<br>
+  Code under <a href="https://github.com/CorelliaLab/slugbot_redux/blob/main/LICENSE">MIT</a>; text, figures and video under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.<br>
+  Version 1: <a href="https://corellialab.github.io/slugbot/">corellialab.github.io/slugbot</a> · <a href="v1-review.html">its self-review</a>.<br>
   Page style inspired by Disney Research project pages, such as <a href="https://la.disneyresearch.com/publication/walk-like-this-stylized-locomotion-for-physics-based-characters-through-example-driven-diffusion/"><i>Walk Like This</i></a>.
 </footer>
 </main>
