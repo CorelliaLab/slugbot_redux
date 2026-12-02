@@ -26,7 +26,7 @@ A swarm of small wheeled robots whose only shared medium is **physical contact**
 | `paper/` | LaTeX paper, `refs.bib`, reference checker, `generated/` | CI builds it and fails on LaTeX errors |
 | `hardware/` | `DESIGN.md`, `bom.csv`, diagrams | Camera-assisted and decentralized builds |
 | `site/` | GitHub Pages project page; `v1-review.html` keeps the v1 review | Deployed by `.github/workflows/pages.yml` |
-| `reviews/` | `v1/` (the v1 self-review, unedited) and `RESPONSE.md` | A v2 self-review would go in `reviews/0*.md` |
+| `reviews/` | The v2 self-review (`0*.md`, combined in `SELF_REVIEW.md`), `v1/` (the v1 self-review, unedited) and `RESPONSE.md` | The v2 revision plan is the Must/Should/Nice list in `reviews/06-postdoc-meta.md` |
 | `PERSPECTIVE_TEMPLATE.md`, `SELF_REVIEW_TEMPLATE.md`, `HOW_TO_REVIEW.md` | The format, the review process, and a guide for reviewers | |
 
 ## The sensing contract

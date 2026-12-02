@@ -28,7 +28,7 @@ This repository is **perspective v2**: an idea, four runnable simulations, the s
 | `experiments/` | Headless harness, tests, parameter sweeps, plotting, video. Every figure, table and in-text number is regenerated here. |
 | `paper/` | The perspective paper, bibliography, reference checker, generated tables and numbers. |
 | `site/` | The GitHub Pages project site, plus the v1 review page. |
-| `reviews/` | `v1/` (the v1 self-review, unedited) and `RESPONSE.md` (v2's answers). |
+| `reviews/` | The v2 self-review (`01`–`06-*.md`, combined in `SELF_REVIEW.md`, page at `site/review.html`), `v1/` (the v1 self-review, unedited) and `RESPONSE.md` (v2's answers to v1). |
 | `AGENTS.md` | Brief for AI agents (and humans): the contract, the rules, conventions, open questions and first tasks. |
 | `HOW_TO_REVIEW.md` | Optional guide for reviewing the repo, for agents or humans. |
 | `PERSPECTIVE_TEMPLATE.md`, `SELF_REVIEW_TEMPLATE.md` | The Open Perspective format, and how to self-review one. |
