@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amoeba Swarm Life Cycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab notebook — plain, exact, a little hand-drawn
+   IDEA: the chalkboard sketches again, now running the full slime-mold life cycle
+   PICTURE: the arena with the swarm, food, signal fields and a HUD mode banner
+   COLOUR and TYPE: board #1e1e1e, chalk white; each swarm mode owns one LED colour; Architects Daughter + Inter
+   LAYOUT: modest title, big arena with HUD, stage strip, readouts, controls, rules */
+:root{color-scheme:dark;--bg:#151515;--board:#1e1e1e;--ink:#ecebe6;--dim:#9a9993;--chalk:#f2d45c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,46px)/1.05 'Architects Daughter',cursive;margin:0 0 6px;text-wrap:balance}
+h2{font:400 26px/1.1 'Architects Daughter',cursive;margin:28px 0 8px}
+.sub{color:var(--dim);margin:0 0 14px;max-width:68ch}
+.fig{position:relative;height:clamp(360px,64vh,740px);background:var(--board);border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:crosshair}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:flex-start;pointer-events:none}
+.alert{display:flex;align-items:center;gap:10px;background:rgba(15,15,15,.82);border:1.5px solid var(--mc,#4f7cff);border-radius:8px;padding:7px 12px;max-width:100%}
+.alert i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--mc,#4f7cff);box-shadow:0 0 10px var(--mc,#4f7cff)}
+.alert b{font:600 14px/1.2 Inter,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.alert span{font-size:13px;color:#cfcec8;line-height:1.3}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.stg{border-radius:8px;padding:7px 8px;background:#202020;border:1px solid #2c2c2c;font-size:13px;line-height:1.25;color:var(--dim)}
+.stg b{display:block;font-size:14px;color:var(--ink);font-weight:600}
+.stg.on{border-color:var(--c);box-shadow:inset 0 -3px 0 var(--c);color:#cfcec8}
+.stg .sw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+@media(max-width:600px){.stg{font-size:12px;padding:6px}.stg .lbl{display:none}}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 4px}
+.stat b{display:block;font:600 22px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--dim);white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #444;background:#262626;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#151515;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 24px}
+.ctl label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:14px;padding:6px 0}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--chalk);white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;height:32px;accent-color:#ff8a3d}
+.ctl small{grid-column:1/-1;color:var(--dim);font-size:13px;line-height:1.35}
+details{margin-top:14px;border-top:1px solid #2c2c2c;padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfcec8;margin:6px 0 0}
+ol{padding-left:1.3em;max-width:72ch}li{margin:6px 0}
+.note{color:var(--dim);font-size:14px;max-width:72ch}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Amoeba swarm v2: the full life cycle</h1>
+<p class="sub">The robots scatter and forage. They gather on food by signaling, travel as a teardrop slug to a second food, "grow a stalk" in place, then sporulate and repel apart, and the cycle repeats. Each robot's ring color stands in for its LED mode. Tap the arena to drop food.</p>
+
+<div class="fig" id="fig"><canvas id="cv"></canvas>
+<div class="hud"><div class="alert" id="alert"><i></i><div><b id="amode">FORAGING</b><br><span id="adet"></span></div></div></div>
+<div class="hint">Tap to place food</div></div>
+
+<div class="stages" id="stages"></div>
+<div class="legend" id="legend"></div>
+<div class="stats" id="stats"></div>
+
+<div class="bar">
+<button id="play" class="on">Pause</button>
+<button id="reset">Restart cycle</button>
+<button id="skip">Skip stage</button>
+<button id="relay" class="on">Signal relay</button>
+<button id="rings">Touch rings</button>
+<button id="fields" class="on">Show ranges</button>
+</div>
+
+<div class="ctl" id="ctl"></div>
+<details><summary>Slug settings (teardrop model from v1)</summary><div class="ctl" id="ctl2"></div></details>
+
+<h2>What each stage does</h2>
+<ol>
+<li><b>Forage.</b> Robots start scattered and do a slow random walk. They bounce off the arena walls. Food appears after a delay, or when you tap.</li>
+<li><b>Aggregate.</b> Robots within smell range drive to the food. A robot touching the food, or touching the cluster that's touching it, joins the blob and broadcasts a signal in all directions. A robot that hears it drives toward the robot it heard it from. With <i>signal relay</i> on, every robot that hears the call repeats it, so it spreads hop by hop across the arena and robots stream inward in chains, like the real slime mold's chemical relay. With it off, only robots at the food broadcast, and only robots within one signal range respond.</li>
+<li><b>Slug.</b> Once the blob holds the <i>join threshold</i> share of the swarm, the food is used up and a second food appears. Blob members switch to the v1 teardrop model with that food as the scent. Robots that never joined keep foraging.</li>
+<li><b>Grow.</b> When the slug's COM comes within the <i>arrival threshold</i> of the second food, the blob packs onto it and holds still. Every ring fades from yellow to white, from the center outward, for the growth time. There's no physical stalk: the LEDs show the growth.</li>
+<li><b>Spore.</b> A short budding flash, then every robot repels its neighbors within the repel range. When the median distance to each robot's nearest neighbor passes the <i>dispersal spacing</i>, the cycle returns to Forage.</li>
+</ol>
+<p class="note">Same assumptions as v1 for the slug stage: robots know the direction to the blob's COM and their own heading. The signal is modeled as a simple range check from each signaler; a real one might be IR, sound, or radio strength.</p>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),fig=document.getElementById('fig'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=1,TAU=Math.PI*2,SEC=Math.PI/4,FR=2.5;
+const P={n:60,wv:0.7,smell:14,arrive:3,sig:14,thr:75,grow:6,rep:12,disp:6,fdelay:4,speed:3,
+ v:1.6,coh:0.35,mmax:4,d1:1,dbrk:2.5,kdef:0.4,leash:0.4,asym:2,tail:5,lag:0.85,settle:3,gap:3,front:0.72,push:0.5,brake:0.25,noise:0.04,skin:0.35,sn:0.15};
+const defs=[
+ ['n','Units',10,150,1,'Changing this restarts the cycle.',1],
+ ['wv','Forage speed (r/s)',0.1,2,0.05,'',1],
+ ['smell','Food smell range (r)',2,30,1,'',1],
+ ['sig','Signal range (r)',2,40,1,'',1],
+ ['thr','Join threshold (% of swarm)',20,100,1,'Blob size that switches to the slug model.',1],
+ ['arrive','Arrival threshold (r)',0.5,15,0.5,'Growth starts when the slug\'s COM is this close to the food.',1],
+ ['grow','Growth time (s)',1,30,0.5,'',1],
+ ['rep','Repel range (r)',3,30,0.5,'',1],
+ ['disp','Dispersal spacing (r)',2.5,12,0.1,'Median nearest-neighbor distance that ends the cycle.',1],
+ ['fdelay','Food delay (s)',0,30,0.5,'Forage time before food appears on its own.',1],
+ ['speed','Sim speed ×',1,10,1,'',1],
+ ['v','Wheel speed (r/s)',0.3,4,0.1,'',2],
+ ['coh','Cohesion bias',0,1.5,0.05,'',2],
+ ['mmax','Contacts wanted at COM',1,6,0.5,'',2],
+ ['d1','Plateau starts (blob radii)',0.2,3,0.05,'',2],
+ ['dbrk','Break distance (blob radii)',0.5,6,0.05,'',2],
+ ['kdef','Pull per missing contact',0,1.5,0.05,'',2],
+ ['leash','COM leash',0,5,0.1,'',2],
+ ['asym','Head/tail asymmetry',0,4,0.1,'',2],
+ ['tail','Tail stretch',1,6,0.1,'',2],
+ ['lag','Tail lag',0,0.95,0.05,'',2],
+ ['settle','Contacts to settle at front',1,4,1,'',2],
+ ['push','Front push',0,1,0.05,'',2],
+ ['front','Front threshold',0.3,0.98,0.01,'',2],
+ ['gap','Free-gap threshold (sectors)',2,6,1,'',2],
+ ['brake','Braked pushability',0.02,1,0.01,'',2],
+ ['noise','Drift noise',0,0.3,0.01,'',2]
+];
+const fmt=(k,v)=>Number.isInteger(+defs.find(d=>d[0]===k)[4])?String(v):(+v).toFixed(2);
+for(const g of [1,2])document.getElementById(g===1?'ctl':'ctl2').innerHTML=defs.filter(d=>d[6]===g).map(([k,l,a,b,s,h])=>`<label>${l}<output id="o_${k}"></output><input type="range" id="i_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}">${h?`<small>${h}</small>`:''}</label>`).join('');
+for(const [k] of defs){const i=document.getElementById('i_'+k),o=document.getElementById('o_'+k);o.textContent=fmt(k,P[k]);
+ i.addEventListener('input',()=>{P[k]=+i.value;o.textContent=fmt(k,P[k]);if(k==='n')build()});}
+
+// LED colours per unit mode
+const LED={wander:'#4f7cff',seek:'#ffb347',heard:'#ffd08a',join:'#ff6a1f',slug:'#35d0c0',grow:'#f2d45c',spore:'#ff3bd0'};
+const LEDN={wander:'Foraging',seek:'Smells food',heard:'Heard signal',join:'Joined / signaling',slug:'Slug',grow:'Growing',spore:'Spore'};
+const STG=[['FORAGING','Forage','wander','random walk'],['AGGREGATING','Aggregate','join','signal & gather'],['SLUG','Slug','slug','migrate to food'],['GROWING STALK','Grow','grow','LED fade in place'],['SPORULATING','Spore','spore','repel & disperse']];
+document.getElementById('legend').innerHTML=Object.keys(LED).map(k=>`<span><i class="dot" style="background:${LED[k]}"></i>${LEDN[k]}</span>`).join('');
+const stEl=document.getElementById('stages');
+stEl.innerHTML=STG.map((s,i)=>`<div class="stg" id="sg${i}" style="--c:${LED[s[2]]}"><b><i class="sw"></i>${i+1}. ${s[1]}</b><span class="lbl">${s[3]}</span></div>`).join('');
+
+let U=[],G=0,gt=0,cycle=1,F=null,AW=72,AH=60,t=0,growP=0,nnMed=0,joined=0,members=0,sigs=[];
+const opt={run:true,relay:true,rings:false,fields:true};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+const wrap=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function build(){
+ const asp=Math.max(0.5,Math.min(2.2,(fig.clientWidth||800)/(fig.clientHeight||500))),area=P.n*90;
+ AW=Math.sqrt(area*asp);AH=area/AW;U=[];
+ for(let i=0;i<P.n;i++){let x,y,ok,k=0;do{x=rnd(-AW/2+2,AW/2-2);y=rnd(-AH/2+2,AH/2-2);ok=U.every(u=>Math.hypot(u.x-x,u.y-y)>3)}while(!ok&&++k<50);
+  U.push({x,y,th:rnd(0,TAU),wa:rnd(0,TAU),ds:Math.random()<.5?1:-1,lost:0,st:0,f:new Float32Array(8),cx:0,cy:0,n:0,v:0,nb:[],mem:false,join:false,mode:'wander',gp:0})}
+ G=0;gt=0;F=null;t=0;cycle=1;growP=0;
+}
+function setStage(g){G=g;gt=0;
+ if(g===0){F=null;for(const u of U){u.mem=false;u.join=false}cycle++}
+ if(g===2){F=spawnFood2();for(const u of U){u.mem=u.join;u.ds=Math.random()<.5?1:-1;u.lost=0;u.st=0}}
+ if(g===3)growP=0;
+}
+function spawnFood(){return{x:rnd(-AW/2+6,AW/2-6),y:rnd(-AH/2+6,AH/2-6)}}
+function spawnFood2(){const c=com();let best=null;for(let k=0;k<80;k++){const p=spawnFood(),d=Math.hypot(p.x-c.x,p.y-c.y);if(d>Math.min(AW,AH)*0.45){best=p;break}if(!best||d>Math.hypot(best.x-c.x,best.y-c.y))best=p}return best}
+function com(){let x=0,y=0,k=0;for(const u of U)if(u.mem&&u.st!==4){x+=u.x;y+=u.y;k++}if(!k)for(const u of U){x+=u.x;y+=u.y;k++}return{x:x/k,y:y/k,k}}
+const need=(dn,f,dnb)=>{if(dnb>=P.dbrk)return 0;if(dn>=P.d1)return 1;const w=f>=0?1:Math.max(0,1+P.asym*f);return 1+(P.mmax-1)*(1-dn/P.d1)*w};
+
+function wander(u,dt){u.wa+=gauss()*0.8*Math.sqrt(dt);let dx=Math.cos(u.wa),dy=Math.sin(u.wa);
+ const m=4;if(u.x<-AW/2+m)dx+=1.5;if(u.x>AW/2-m)dx-=1.5;if(u.y<-AH/2+m)dy+=1.5;if(u.y>AH/2-m)dy-=1.5;
+ if(Math.abs(u.x)>AW/2-m||Math.abs(u.y)>AH/2-m)u.wa=Math.atan2(dy,dx);u.mode='wander';return[dx,dy,P.wv]}
+
+function slugUnit(u,C0,act,gap,dt){
+ let gx=F.x-u.x,gy=F.y-u.y,gl=Math.hypot(gx,gy)||1;gx=gx/gl+gauss()*P.sn;gy=gy/gl+gauss()*P.sn;gl=Math.hypot(gx,gy)||1;gx/=gl;gy/=gl;
+ let dx=0,dy=0,sp=0;u.mode='slug';
+ if(act===0){u.lost+=dt;sp=P.v;if(u.m===0){u.st=4;dx=gx;dy=gy}else{u.st=3;dx=C0.x-u.x;dy=C0.y-u.y}}
+ else{u.lost=0;
+  if(gap<P.gap){u.st=0;sp=0}
+  else{const qx=C0.x-u.x,qy=C0.y-u.y,ql=Math.hypot(qx,qy)||1,nx=qx/ql,ny=qy/ql;
+   const fr=-(gx*nx+gy*ny),tx=-ny,ty=nx,gtn=gx*tx+gy*ty;if(Math.abs(gtn)>0.15)u.ds=Math.sign(gtn);
+   if(u.m===0){u.st=4;dx=gx;dy=gy;sp=P.v}
+   else if(fr>P.front&&u.n>=Math.max(P.settle,u.m)){u.st=2;dx=gx+nx*0.6;dy=gy+ny*0.6;sp=P.push*P.v*Math.max(0,Math.min(1,(P.d1-u.dn)*4))}
+   else{u.st=1;sp=P.v;const str=Math.max(0,(u.fw<0?u.dnb:u.dn)-P.d1),kin=P.coh+P.kdef*Math.max(0,u.m-u.n)+P.leash*str,tau=u.fw<0?Math.min(1,-u.fw*P.asym*0.5):0;
+    dx=tx*u.ds*(1-tau)+gx*tau+nx*kin;dy=ty*u.ds*(1-tau)+gy*tau+ny*kin;
+    if(u.n>=u.m&&tau>0){sp*=Math.min(1,1-P.lag*tau+P.leash*str);if(sp<0.05*P.v){sp=0;u.st=5}}}}}
+ return[dx,dy,sp]}
+
+function step(dt){
+ const N=U.length,reach=2*R+P.skin;gt+=dt;t+=dt;
+ const C0=com(),rb=1.05*Math.sqrt(Math.max(1,C0.k))*R;
+ let hx=1,hy=0;if(F){const hl=Math.hypot(F.x-C0.x,F.y-C0.y)||1;hx=(F.x-C0.x)/hl;hy=(F.y-C0.y)/hl}
+ for(const u of U){u.f.fill(0);u.cx=0;u.cy=0;u.n=0;u.nb.length=0;
+  const rx=u.x-C0.x,ry=u.y-C0.y,f=(rx*hx+ry*hy)/rb,p=(-rx*hy+ry*hx)/rb;u.dn=Math.hypot(f,p);u.fw=f;u.dnb=Math.hypot(f<0?f/P.tail:f,p);u.m=need(u.dn,u.fw,u.dnb)}
+ for(let i=0;i<N;i++){const a=U[i];for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>reach*reach)continue;
+  const d=Math.sqrt(d2)||1e-6,s=Math.min(1.5,(reach-d)/P.skin),ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx);a.n++;b.n++;a.nb.push(j);b.nb.push(i);
+  let k=((Math.round(wrap(ang-a.th)/SEC)%8)+8)%8;if(s>a.f[k])a.f[k]=s;a.cx+=s*ux;a.cy+=s*uy;
+  k=((Math.round(wrap(ang+Math.PI-b.th)/SEC)%8)+8)%8;if(s>b.f[k])b.f[k]=s;b.cx-=s*ux;b.cy-=s*uy}}
+
+ // stage logic
+ if(G===0&&!F&&gt>=P.fdelay){F=spawnFood();setStageKeep(1)}
+ if(G===1&&F){ // flood-fill the cluster touching the food
+  for(const u of U)u.join=false;const q=[];U.forEach((u,i)=>{if(Math.hypot(u.x-F.x,u.y-F.y)<FR+R+0.6){u.join=true;q.push(i)}});
+  while(q.length){const i=q.pop();for(const j of U[i].nb)if(!U[j].join){U[j].join=true;q.push(j)}}
+  joined=U.filter(u=>u.join).length;
+  // signal relay: BFS in signal range; each listener follows the unit it heard from
+  for(const u of U){u.hop=-1;u.par=null}let fr=U.filter(u=>opt.relay?u.join:Math.hypot(u.x-F.x,u.y-F.y)<FR+R+0.6);fr.forEach(u=>u.hop=0);sigs=fr.slice();
+  for(let h=1;fr.length;h++){const nx=[];for(const u of U){if(u.hop>=0||u.join)continue;let bd=P.sig,b=null;for(const s of fr){const d=Math.hypot(s.x-u.x,s.y-u.y);if(d<bd){bd=d;b=s}}if(b){u.hop=h;u.par=b;nx.push(u)}}
+   if(!opt.relay)break;sigs.push(...nx);fr=nx}
+  if(joined>=Math.ceil(P.thr/100*N))setStage(2)}
+ members=U.filter(u=>u.mem).length;
+ if(G===2&&Math.hypot(C0.x-F.x,C0.y-F.y)<P.arrive)setStage(3);
+ if(G===3){growP=Math.min(1,gt/P.grow);if(growP>=1)setStage(4)}
+ if(G===4&&gt>1.5){const nn=U.map(a=>{let m=1e9;for(const b of U)if(b!==a){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<m)m=d}return m}).sort((a,b)=>a-b);nnMed=nn[nn.length>>1];
+  if(nnMed>=P.disp&&gt>3)setStage(0)}
+
+ for(const u of U){
+  let act=0,gap=0,run=0;for(let k=0;k<16;k++){const on=u.f[k%8]>0.05;if(k<8&&on)act++;run=on?0:run+1;if(run>gap)gap=run}gap=Math.min(gap,8);
+  let r=[0,0,0];
+  if(G===0)r=wander(u,dt);
+  else if(G===1){const df=Math.hypot(F.x-u.x,F.y-u.y);
+   if(u.join){u.mode='join';r=df<FR+R+0.6?[0,0,0]:[F.x-u.x,F.y-u.y,P.v*0.6]}
+   else if(df<P.smell){u.mode='seek';r=[F.x-u.x,F.y-u.y,P.v]}
+   else if(u.par){u.mode='heard';r=[u.par.x-u.x,u.par.y-u.y,P.v]}else r=wander(u,dt)}
+  else if(G===2)r=u.mem?slugUnit(u,C0,act,gap,dt):wander(u,dt);
+  else if(G===3){if(u.mem){u.mode='grow';u.gp=Math.max(0,Math.min(1,growP*1.6-u.dn*0.45));const df=Math.hypot(F.x-u.x,F.y-u.y);r=df>FR+R?[F.x-u.x,F.y-u.y,P.v*0.5]:[0,0,0]}else r=wander(u,dt)}
+  else{u.mode='spore';if(gt<1.5)r=[0,0,0];else{let dx=0,dy=0;for(const b of U){if(b===u)continue;const ex=u.x-b.x,ey=u.y-b.y,d=Math.hypot(ex,ey);if(d<P.rep&&d>1e-6){dx+=ex/(d*d);dy+=ey/(d*d)}}
+   const m=3;if(u.x<-AW/2+m)dx+=0.5;if(u.x>AW/2-m)dx-=0.5;if(u.y<-AH/2+m)dy+=0.5;if(u.y>AH/2-m)dy-=0.5;
+   const mag=Math.hypot(dx,dy);r=mag<0.02?[0,0,0]:[dx,dy,P.v*Math.min(1,mag*4)]}}
+  const [dx,dy,sp]=r;let v=0,w=0;
+  if(sp>0&&(dx||dy)){let e=wrap(Math.atan2(dy,dx)-u.th),dir=1;if(Math.abs(e)>Math.PI/2){e=wrap(e-Math.PI);dir=-1}
+   w=Math.max(-4,Math.min(4,6*e));v=dir*sp*Math.max(0,Math.cos(e))**2}
+  u.th=wrap(u.th+w*dt);u.x+=v*Math.cos(u.th)*dt;u.y+=v*Math.sin(u.th)*dt;u.v=v;
+  const nz=P.noise*Math.sqrt(dt)*3;u.x+=gauss()*nz;u.y+=gauss()*nz;
+ }
+ for(let it=0;it<3;it++)for(let i=0;i<N;i++){const a=U[i],wa=a.v===0?P.brake:1;for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;
+  const d=Math.sqrt(d2)||1e-6,c=(2*R-d),wb=b.v===0?P.brake:1,ux=dx/d,uy=dy/d,sa=c*wa/(wa+wb),sb=c*wb/(wa+wb);a.x-=ux*sa;a.y-=uy*sa;b.x+=ux*sb;b.y+=uy*sb}}
+ for(const u of U){u.x=Math.max(-AW/2+R,Math.min(AW/2-R,u.x));u.y=Math.max(-AH/2+R,Math.min(AH/2-R,u.y))}
+}
+function setStageKeep(g){G=g;gt=0}
+
+let W=0,H=0,dpr=1,sc=10;
+const ro=new ResizeObserver(()=>{dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr});ro.observe(fig);
+const mix=(a,b,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+function ledOf(u){if(u.mode==='grow')return mix('#f2d45c','#ffffff',u.gp);if(u.mode==='spore'&&G===4&&gt<1.5)return(Math.floor(gt*6)%2)?'#ffffff':LED.spore;return LED[u.mode]}
+function draw(){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#151515';ctx.fillRect(0,0,W,H);
+ const top=56;sc=Math.max(0.5,Math.min((W-16)/AW,(H-top-12)/AH));const ox=W/2,oy=top+(H-top-12)/2;
+ const X=x=>ox+x*sc,Y=y=>oy+y*sc;
+ ctx.fillStyle='#1e1e1e';ctx.fillRect(X(-AW/2),Y(-AH/2),AW*sc,AH*sc);
+ ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;ctx.beginPath();for(let x=-Math.floor(AW/10)*5;x<=AW/2;x+=5){ctx.moveTo(X(x),Y(-AH/2));ctx.lineTo(X(x),Y(AH/2))}for(let y=-Math.floor(AH/10)*5;y<=AH/2;y+=5){ctx.moveTo(X(-AW/2),Y(y));ctx.lineTo(X(AW/2),Y(y))}ctx.stroke();
+ ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.strokeRect(X(-AW/2),Y(-AH/2),AW*sc,AH*sc);
+ if(G===1&&opt.fields){ctx.fillStyle='rgba(255,106,31,0.045)';for(const s of sigs){ctx.beginPath();ctx.arc(X(s.x),Y(s.y),P.sig*sc,0,TAU);ctx.fill()}}
+ if(F){const fx=X(F.x),fy=Y(F.y);
+  if(opt.fields&&G<=2){ctx.strokeStyle='rgba(124,214,110,.45)';ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fx,fy,(G===1?P.smell:FR+R)*sc,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  const ph=reduce?0:(performance.now()/1400)%1;ctx.strokeStyle=`rgba(124,214,110,${0.6*(1-ph)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(fx,fy,FR*sc*(1+ph*0.8),0,TAU);ctx.stroke();
+  const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,FR*sc);gr.addColorStop(0,'#b8f0a0');gr.addColorStop(1,'#3e8f3a');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(fx,fy,FR*sc,0,TAU);ctx.fill()}
+ if(G===4&&gt<1.5&&!reduce){const c=com();ctx.strokeStyle=`rgba(255,59,208,${1-gt/1.5})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),(4+gt*14)*sc*0.5,0,TAU);ctx.stroke()}
+ const r=R*sc;
+ for(const u of U){const x=X(u.x),y=Y(u.y),col=ledOf(u);
+  ctx.fillStyle='#262626';ctx.beginPath();ctx.arc(x,y,r*0.92,0,TAU);ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,r*0.26);ctx.beginPath();ctx.arc(x,y,r*0.78,0,TAU);ctx.stroke();
+  if(opt.rings&&r>5){ctx.lineWidth=Math.max(1,r*0.16);for(let k=0;k<8;k++){if(u.f[k]<0.05)continue;ctx.strokeStyle=`rgba(255,59,127,${Math.min(1,0.25+u.f[k]*0.75)})`;const a0=u.th+k*SEC-SEC/2+0.08;ctx.beginPath();ctx.arc(x,y,r*0.45,a0,a0+SEC-0.16);ctx.stroke()}}
+  ctx.strokeStyle='#ecebe6';ctx.lineWidth=Math.max(1,r*0.12);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(u.th)*r*0.9,y+Math.sin(u.th)*r*0.9);ctx.stroke()}
+ if(G===2||G===3){const c=com(),cx=X(c.x),cy=Y(c.y);ctx.strokeStyle='#ecebe6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,6,0,TAU);ctx.moveTo(cx-4,cy-4);ctx.lineTo(cx+4,cy+4);ctx.moveTo(cx+4,cy-4);ctx.lineTo(cx-4,cy+4);ctx.stroke()}
+}
+const al=document.getElementById('alert'),am=document.getElementById('amode'),ad=document.getElementById('adet'),st=document.getElementById('stats');
+function hud(){const N=U.length,need=Math.ceil(P.thr/100*N);let m=STG[G][0],d='';
+ if(G===0)d=F?'':`Wandering · food appears in ${Math.max(0,P.fdelay-gt).toFixed(1)} s`;
+ if(G===1)d=`Food found · ${joined}/${N} joined, need ${need}${opt.relay?' · relay on':''}`;
+ if(G===2){const c=com();d=`Migrating to food · ${Math.max(0,Math.hypot(F.x-c.x,F.y-c.y)).toFixed(1)} r to go · ${members} members`}
+ if(G===3)d=`Holding on food · ${(growP*100).toFixed(0)}% grown`;
+ if(G===4){if(gt<1.5){m='BUDDING';d='Spore release'}else d=`Repelling · spacing ${nnMed.toFixed(1)} / ${P.disp.toFixed(1)} r`}
+ al.style.setProperty('--mc',G===3?mix('#f2d45c','#ffffff',growP):LED[STG[G][2]]);am.textContent=m;ad.textContent=d;
+ STG.forEach((_,i)=>document.getElementById('sg'+i).classList.toggle('on',i===G));
+ const cnt={};for(const u of U)cnt[u.mode]=(cnt[u.mode]||0)+1;
+ st.innerHTML=`<div class="stat"><b>${cycle}</b><span>Cycle</span></div><div class="stat"><b>${gt.toFixed(0)} s</b><span>In this stage</span></div><div class="stat"><b>${t.toFixed(0)} s</b><span>Sim time</span></div>`+
+  Object.keys(LED).filter(k=>cnt[k]).map(k=>`<div class="stat"><b>${cnt[k]}</b><span><i class="dot" style="background:${LED[k]}"></i>${LEDN[k]}</span></div>`).join('')}
+let fc=0;
+function loop(){requestAnimationFrame(loop);if(!W){W=fig.clientWidth;H=fig.clientHeight;dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr}if(W<60||H<80)return;
+ try{if(opt.run)for(let s=0;s<P.speed*2;s++)step(1/120);draw();if(++fc%8===0)hud()}catch(err){console.error(err)}}
+fig.addEventListener('pointerdown',e=>{const b=fig.getBoundingClientRect(),top=56,ox=W/2,oy=top+(H-top-12)/2;
+ const p={x:Math.max(-AW/2+FR,Math.min(AW/2-FR,(e.clientX-b.left-ox)/sc)),y:Math.max(-AH/2+FR,Math.min(AH/2-FR,(e.clientY-b.top-oy)/sc))};
+ if(G===0){F=p;setStageKeep(1)}else if(G===1||G===2)F=p});
+const tog=(id,k,a,b)=>{const el=document.getElementById(id);el.addEventListener('click',()=>{opt[k]=!opt[k];el.classList.toggle('on',opt[k]);if(a)el.textContent=opt[k]?a:b})};
+tog('play','run','Pause','Play');tog('relay','relay');tog('rings','rings');tog('fields','fields');
+document.getElementById('reset').addEventListener('click',build);
+document.getElementById('skip').addEventListener('click',()=>{if(G===0){F=spawnFood();setStageKeep(1)}else if(G===1){for(const u of U)u.join=true;setStage(2)}else setStage((G+1)%5)});
+build();hud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

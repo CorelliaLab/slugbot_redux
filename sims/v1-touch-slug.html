@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amoeba Swarm Sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab notebook — plain, exact, a little hand-drawn
+   IDEA: the user's own chalkboard sketches, brought to life
+   PICTURE: the live swarm on the board, tap to place the scent
+   COLOUR and TYPE: board #1e1e1e, chalk white, sketch pink for touch, teal for the mass; Architects Daughter + Inter
+   LAYOUT: modest title, big board, readouts strip, controls grid, rules below */
+:root{color-scheme:dark;--bg:#151515;--board:#1e1e1e;--ink:#ecebe6;--dim:#9a9993;--pink:#ff3b7f;--teal:#35a7dc;--chalk:#f2d45c;--line:#333}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,46px)/1.05 'Architects Daughter',cursive;margin:0 0 6px;text-wrap:balance}
+h2{font:400 26px/1.1 'Architects Daughter',cursive;margin:28px 0 8px}
+.sub{color:var(--dim);margin:0 0 14px;max-width:68ch}
+.fig{position:relative;height:clamp(340px,62vh,720px);background:var(--board);border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:crosshair}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 4px}
+.stat b{display:block;font:600 22px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--dim);white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #444;background:#262626;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#151515;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 24px}
+.ctl label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:14px;padding:6px 0}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--chalk);white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--pink)}
+.ctl small{grid-column:1/-1;color:var(--dim);font-size:13px;line-height:1.35}
+.pfig{position:relative;height:170px;background:var(--board);border-radius:10px;overflow:hidden;margin-top:10px}.pfig canvas{position:absolute;inset:0;width:100%;height:100%}
+ol{padding-left:1.3em;max-width:70ch}li{margin:6px 0}
+.note{color:var(--dim);font-size:14px;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Amoeba swarm: touch-only collective gait</h1>
+<p class="sub">Each unit is a unicycle with 8 touch sectors and a scent sensor, and nothing else. Units inside the mass hold still. Units on the edge crawl around the perimeter toward the scent without breaking contact. Tap the board to move the scent.</p>
+
+<div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint">Tap to place scent</div></div>
+
+<div class="stats" id="stats"></div>
+
+<div class="pfig"><canvas id="pc"></canvas></div>
+<p class="note">Blue line: contacts each unit wants at its distance from the COM. Dots: every unit's actual contacts, colored by state.</p>
+
+<div class="bar">
+<button id="play" class="on">Pause</button>
+<button id="comc" class="on">COM cohesion</button>
+<button id="pslime">Slime preset</button>
+<button id="pround">Round preset</button>
+<button id="reset">Reset blob</button>
+<button id="scatter">Scatter start</button>
+<button id="rings" class="on">Touch rings</button>
+<button id="wander" class="on">Auto-move scent</button>
+<button id="trail" class="on">COM trail</button>
+</div>
+
+<div class="ctl" id="ctl"></div>
+
+<h2>Rules each unit runs</h2>
+<ol>
+<li><b>Sense touch.</b> Each of 8 body-frame sectors reports the strongest contact in its 45° arc. Neighbors register within a small skin margin, so this works like compliant foam.</li>
+<li><b>Interior?</b> If no stretch of free sectors is as wide as the <i>free-gap</i> threshold, the unit is surrounded: it brakes its wheels and stays put. Crawlers can still shove it, which is where the drift through the mass comes from.</li>
+<li><b>Perimeter.</b> Otherwise the unit drives along the tangent to the mass, choosing the side that best matches the scent gradient, while pressing inward. With COM cohesion on, "inward" means toward the COM, so edge units pack against the real mass instead of chaining onto other crawlers. With it off, inward is the touch vector.</li>
+<li><b>COM cohesion.</b> Each unit wants a number of contacts set by its distance from the center of mass. The count falls from the center value to 1 at the plateau and stays at 1 out to the break distance. For every contact it is short, the unit steers harder inward, toward its touch vector and the COM. A unit short of contacts won't settle at the front. Past the break distance it wants zero contacts, so it lets go and chases the scent (purple). A <i>COM leash</i> grows past the plateau, so pairs of crawlers can't wander off together.</li>
+<li><b>Front.</b> If its outward side faces the scent past the <i>front threshold</i>, and it touches at least <i>contacts to settle</i> units, it settles. It pushes gently forward if <i>front push</i> &gt; 0, but only inside the plateau. Requiring 2–3 contacts makes arrivals fill in beside the tip instead of stacking into a finger.</li>
+<li><b>Tail.</b> Behind the COM, the contact target drops quickly (<i>asymmetry</i>) and the break distance is stretched (<i>tail stretch</i>). Rear units follow the scent directly instead of circling. A satisfied rear unit idles (<i>tail lag</i>, green) until the leash stretches past the plateau, then catches up. This pays out a tapering tail behind a packed head.</li>
+<li><b>Detached.</b> With no contact inside the break distance, it drives back toward the COM. With COM cohesion off, it backtracks along its last contact direction for 2 s, then follows the scent.</li>
+</ol>
+<p class="note">The COM is computed over every unit that hasn't broken away. Assumptions: each unit knows its distance and direction to the collective's COM. Touch alone can't tell it that, so the hardware needs another way, such as an overhead tracker or UWB ranging, or a proxy like hop count passed through contacts. Each unit also knows its heading in the world frame (IMU or compass) so it can compare touch sectors with the scent gradient. The scent gradient is sensed locally, with noise. Collisions are resolved geometrically, and braked units are harder to push than driving ones.</p>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),fig=document.getElementById('fig'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=1,TAU=Math.PI*2,SEC=Math.PI/4;
+const P={n:60,v:1.6,coh:0.35,mmax:4,d1:1,dbrk:2.5,kdef:0.4,leash:0.4,kw:2,asym:2,tail:5,lag:0.85,settle:3,gap:3,front:0.72,push:0.5,brake:0.25,noise:0.04,skin:0.35,sn:0.15,speed:2,zoom:1};
+const PRE={slime:{asym:2,tail:5,lag:0.85,push:0.5,leash:0.4,settle:3},round:{asym:0,tail:1,lag:0,push:0,leash:1.5,settle:2}};
+const defs=[
+ ['n','Units',10,160,1,'Changing this rebuilds the blob.'],
+ ['v','Wheel speed (r/s)',0.3,4,0.1,''],
+ ['coh','Cohesion bias',0,1.5,0.05,'Base pull into the mass. With COM cohesion on, it scales with how many contacts the unit wants.'],
+ ['kw','Edge-follow gain (COM off)',0,5,0.1,'Only with COM cohesion off: steers to hold touch pressure while crawling.'],
+ ['mmax','Contacts wanted at COM',1,6,0.5,'Target contact count for a unit sitting at the center.'],
+ ['d1','Plateau starts (blob radii)',0.2,3,0.05,'Beyond this distance a unit only wants 1 contact.'],
+ ['dbrk','Break distance (blob radii)',0.5,6,0.05,'Beyond this a unit may let go and chase the scent alone.'],
+ ['kdef','Pull per missing contact',0,1.5,0.05,'Extra inward steering for each contact short of the target.'],
+ ['leash','COM leash',0,5,0.1,'Pull toward the COM that grows past the plateau, weaker behind by the tail stretch. Stops pairs of crawlers wandering off together.'],
+ ['asym','Head/tail asymmetry',0,4,0.1,'How fast the contact target drops for units behind the COM. 0 = round.'],
+ ['tail','Tail stretch',1,5,0.1,'Break distance behind the COM is this many times longer.'],
+ ['lag','Tail lag',0,0.9,0.05,'Satisfied units that only want 1 contact crawl this much slower.'],
+ ['gap','Free-gap threshold (sectors)',2,6,1,'A free arc this wide marks a perimeter unit.'],
+ ['front','Front threshold',0.3,0.98,0.01,'Outward normal · scent above this means stop.'],
+ ['settle','Contacts to settle at front',1,4,1,'A crawler only stops at the front once it touches this many units. 1 grows fingers; 2+ fills in sideways.'],
+ ['push','Front push',0,1,0.05,'Fraction of speed front units keep pushing.'],
+ ['brake','Braked pushability',0.02,1,0.01,'How easily stationary units get shoved.'],
+ ['noise','Drift noise',0,0.3,0.01,'Random jitter on every unit.'],
+ ['skin','Touch skin margin (r)',0.1,0.8,0.05,''],
+ ['sn','Scent sensor noise',0,1,0.05,''],
+ ['speed','Sim speed ×',1,10,1,''],
+ ['zoom','Zoom',0.4,2.5,0.05,'']
+];
+const ctl=document.getElementById('ctl');
+ctl.innerHTML=defs.map(([k,l,a,b,s,h])=>`<label>${l}<output id="o_${k}"></output><input type="range" id="i_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}">${h?`<small>${h}</small>`:''}</label>`).join('');
+const fmt=(k,v)=>Number.isInteger(+defs.find(d=>d[0]===k)[4])?String(v):(+v).toFixed(2);
+for(const [k] of defs){const i=document.getElementById('i_'+k),o=document.getElementById('o_'+k);o.textContent=fmt(k,P[k]);
+ i.addEventListener('input',()=>{P[k]=+i.value;o.textContent=fmt(k,P[k]);if(k==='n')build(false)});}
+
+let U=[],S={x:30,y:0},cam={x:0,y:0},t=0,dist=0,ema=0,trail=[],prev=null,lastStart=false;
+const opt={run:true,rings:true,wander:true,trail:true,com:true};
+const Rb=()=>1.05*Math.sqrt(mainN||U.length)*R;
+const need=(dn,f=1,dnb=dn)=>{if(dnb>=P.dbrk)return 0;if(dn>=P.d1)return 1;const w=f>=0?1:Math.max(0,1+P.asym*f);return 1+(P.mmax-1)*(1-dn/P.d1)*w};
+const geo=(u,C0,hx,hy,rb)=>{const rx=u.x-C0.x,ry=u.y-C0.y,f=(rx*hx+ry*hy)/rb,p=(-rx*hy+ry*hx)/rb;u.dn=Math.hypot(f,p);u.fw=f;u.dnb=Math.hypot(f<0?f/P.tail:f,p)};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+function build(scatter){
+ lastStart=scatter;U=[];const pts=[];
+ if(scatter){for(let i=0;i<P.n;i++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*Math.sqrt(P.n)*1.9;pts.push([Math.cos(a)*r,Math.sin(a)*r])}}
+ else{const ring=[];for(let q=-15;q<=15;q++)for(let r=-15;r<=15;r++){const x=2*R*(q+r/2),y=2*R*r*0.866;ring.push([x,y,x*x+y*y])}
+  ring.sort((a,b)=>a[2]-b[2]);for(let i=0;i<P.n;i++)pts.push([ring[i][0]+gauss()*0.02,ring[i][1]+gauss()*0.02])}
+ for(const [x,y] of pts)U.push({x,y,th:Math.random()*TAU,ds:Math.random()<.5?1:-1,lx:-x,ly:-y,lost:0,st:0,f:new Float32Array(8),cx:0,cy:0,v:0});
+ S={x:Math.sqrt(P.n)*2+22,y:0};cam={x:0,y:0};t=0;dist=0;ema=0;trail=[];prev=null;
+}
+const wrap=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+function com(){let x=0,y=0,k=0;for(const u of U)if(u.st!==4){x+=u.x;y+=u.y;k++}if(!k)for(const u of U){x+=u.x;y+=u.y;k++}return{x:x/k,y:y/k}}
+let mainN=0;
+
+function step(dt){
+ const N=U.length,reach=2*R+P.skin,link=reach;
+ const C0=com(),rb=Rb(),hl=Math.hypot(S.x-C0.x,S.y-C0.y)||1,hx=(S.x-C0.x)/hl,hy=(S.y-C0.y)/hl;
+ for(const u of U){u.f.fill(0);u.cx=0;u.cy=0;u.n=0;geo(u,C0,hx,hy,rb);u.m=opt.com?need(u.dn,u.fw,u.dnb):1}
+ for(let i=0;i<N;i++){const a=U[i];for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>link*link)continue;if(d2>reach*reach)continue;
+  const d=Math.sqrt(d2)||1e-6,s=Math.min(1.5,(reach-d)/P.skin),ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx);a.n++;b.n++;
+  let k=((Math.round(wrap(ang-a.th)/SEC)%8)+8)%8;if(s>a.f[k])a.f[k]=s;a.cx+=s*ux;a.cy+=s*uy;
+  k=((Math.round(wrap(ang+Math.PI-b.th)/SEC)%8)+8)%8;if(s>b.f[k])b.f[k]=s;b.cx-=s*ux;b.cy-=s*uy}}
+ mainN=U.filter(u=>u.st!==4).length||U.length;
+ for(const u of U){
+  let act=0,gap=0,run=0;for(let k=0;k<16;k++){const on=u.f[k%8]>0.05;if(k<8&&on)act++;run=on?0:run+1;if(run>gap)gap=run}gap=Math.min(gap,8);
+  let gx=S.x-u.x,gy=S.y-u.y,gl=Math.hypot(gx,gy)||1;gx=gx/gl+gauss()*P.sn;gy=gy/gl+gauss()*P.sn;gl=Math.hypot(gx,gy)||1;gx/=gl;gy/=gl;
+  let dx=0,dy=0,sp=0;
+  if(act===0){u.lost+=dt;sp=P.v;
+   if(opt.com){if(u.m===0){u.st=4;dx=gx;dy=gy}else{u.st=3;dx=C0.x-u.x;dy=C0.y-u.y}}
+   else{u.st=3;if(u.lost<2){dx=u.lx;dy=u.ly}else{dx=gx;dy=gy}}}
+  else{u.lost=0;const cl=Math.hypot(u.cx,u.cy)||1e-6;u.lx=u.cx/cl;u.ly=u.cy/cl;
+   if(gap<P.gap){u.st=0;sp=0}
+   else{let nx=u.lx,ny=u.ly;if(opt.com){const qx=C0.x-u.x,qy=C0.y-u.y,ql=Math.hypot(qx,qy)||1;nx=qx/ql;ny=qy/ql}
+    const fr=-(gx*nx+gy*ny),tx=-ny,ty=nx,gt=gx*tx+gy*ty;
+    if(Math.abs(gt)>0.15)u.ds=Math.sign(gt);
+    if(opt.com&&u.m===0){u.st=4;dx=gx;dy=gy;sp=P.v}
+    else if(fr>P.front&&u.n>=Math.max(P.settle,u.m)){u.st=2;dx=gx+nx*0.6;dy=gy+ny*0.6;sp=P.push*P.v*(opt.com?Math.max(0,Math.min(1,(P.d1-u.dn)*4)):1)}
+    else{u.st=1;sp=P.v;
+     if(opt.com){const str=Math.max(0,(u.fw<0?u.dnb:u.dn)-P.d1),kin=P.coh+P.kdef*Math.max(0,u.m-u.n)+P.leash*str,
+       tau=u.fw<0?Math.min(1,-u.fw*P.asym*0.5):0;
+      dx=tx*u.ds*(1-tau)+gx*tau+nx*kin;dy=ty*u.ds*(1-tau)+gy*tau+ny*kin;
+      if(u.n>=u.m&&tau>0){sp*=Math.min(1,1-P.lag*tau+P.leash*str);if(sp<0.05*P.v){sp=0;u.st=5}}}
+     else{let sm=0;for(let k=0;k<8;k++)if(u.f[k]>sm)sm=u.f[k];const kin=P.kw*(0.75-sm)+P.coh;dx=tx*u.ds+nx*kin;dy=ty*u.ds+ny*kin}}}}
+  let v=0,w=0;
+  if(sp>0){let e=wrap(Math.atan2(dy,dx)-u.th),dir=1;if(Math.abs(e)>Math.PI/2){e=wrap(e-Math.PI);dir=-1}
+   w=Math.max(-4,Math.min(4,6*e));v=dir*sp*Math.max(0,Math.cos(e))**2}
+  u.th=wrap(u.th+w*dt);u.x+=v*Math.cos(u.th)*dt;u.y+=v*Math.sin(u.th)*dt;u.v=v;
+  const nz=P.noise*Math.sqrt(dt)*3;u.x+=gauss()*nz;u.y+=gauss()*nz;
+ }
+ for(let it=0;it<3;it++)for(let i=0;i<N;i++){const a=U[i],wa=a.v===0?P.brake:1;for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;
+  const d=Math.sqrt(d2)||1e-6,c=(2*R-d),wb=b.v===0?P.brake:1,ux=dx/d,uy=dy/d,sa=c*wa/(wa+wb),sb=c*wb/(wa+wb);a.x-=ux*sa;a.y-=uy*sa;b.x+=ux*sb;b.y+=uy*sb}}
+ t+=dt;const c=com();if(prev){const m=Math.hypot(c.x-prev.x,c.y-prev.y);dist+=m;ema+=(m/dt-ema)*0.01}prev=c;
+ if(!trail.length||Math.hypot(c.x-trail[trail.length-1].x,c.y-trail[trail.length-1].y)>0.5){trail.push(c);if(trail.length>600)trail.shift()}
+ if(opt.wander&&Math.hypot(S.x-c.x,S.y-c.y)<Math.sqrt(U.length)*1.05+3){const h=Math.atan2(S.y-c.y,S.x-c.x)+(Math.random()-.5)*2.4,L=Math.sqrt(U.length)*2+24;S={x:c.x+Math.cos(h)*L,y:c.y+Math.sin(h)*L}}
+}
+
+let W=0,H=0,dpr=1,sc=10;
+const ro=new ResizeObserver(()=>{dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr});ro.observe(fig);
+const COL=['#8f8e88','#35a7dc','#f2d45c','#ff3b7f','#b98cff','#5fbf8f'];
+function draw(){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#1e1e1e';ctx.fillRect(0,0,W,H);
+ sc=Math.min(W,H*1.5)/((W<600?40:56)/P.zoom);
+ const c=com();cam.x+=(c.x-cam.x)*0.06;cam.y+=(c.y-cam.y)*0.06;
+ const X=x=>(x-cam.x)*sc+W/2,Y=y=>(y-cam.y)*sc+H/2;
+ const g=5*R;ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;ctx.beginPath();
+ for(let x=Math.floor((cam.x-W/2/sc)/g)*g;X(x)<W;x+=g){ctx.moveTo(X(x),0);ctx.lineTo(X(x),H)}
+ for(let y=Math.floor((cam.y-H/2/sc)/g)*g;Y(y)<H;y+=g){ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y))}ctx.stroke();
+ const sx=X(S.x),sy=Y(S.y),on=sx>-10&&sx<W+10&&sy>-10&&sy<H+10;
+ if(on){const ph=reduce?0:(performance.now()/1400)%1;for(let k=0;k<3;k++){const r=(k+ph)/3;ctx.strokeStyle=`rgba(242,212,92,${(1-r)*0.7})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,6+r*sc*6,0,TAU);ctx.stroke()}
+  ctx.fillStyle='#f2d45c';ctx.beginPath();ctx.arc(sx,sy,5,0,TAU);ctx.fill()}
+ else{const a=Math.atan2(sy-H/2,sx-W/2),m=Math.min((W/2-24)/Math.abs(Math.cos(a)||1e-6),(H/2-24)/Math.abs(Math.sin(a)||1e-6)),ex=W/2+Math.cos(a)*m,ey=H/2+Math.sin(a)*m;
+  ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#f2d45c';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-8);ctx.lineTo(-6,8);ctx.closePath();ctx.fill();ctx.restore()}
+ if(opt.com){const rb=Rb()*sc;ctx.strokeStyle='rgba(53,167,220,.45)';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+  const hl=Math.hypot(S.x-c.x,S.y-c.y)||1,hx=(S.x-c.x)/hl,hy=(S.y-c.y)/hl;
+  ctx.beginPath();ctx.arc(X(c.x),Y(c.y),P.d1*rb,0,TAU);ctx.stroke();
+  ctx.beginPath();for(let i=0;i<=120;i++){const a=i/120*TAU,f=Math.cos(a),q=Math.sin(a),k=P.dbrk/Math.hypot(f<0?f/P.tail:f,q),wx=(f*hx-q*hy)*k*rb,wy=(f*hy+q*hx)*k*rb;i?ctx.lineTo(X(c.x)+wx,Y(c.y)+wy):ctx.moveTo(X(c.x)+wx,Y(c.y)+wy)}ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(53,167,220,.8)';ctx.font='13px Inter,sans-serif';ctx.fillText('plateau',X(c.x)+P.d1*rb*0.71+4,Y(c.y)-P.d1*rb*0.71-4);ctx.fillText('break',X(c.x)+P.dbrk*rb*0.71+4,Y(c.y)-P.dbrk*rb*0.71-4)}
+ if(opt.trail&&trail.length>1){ctx.strokeStyle='rgba(236,235,230,.35)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();trail.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.stroke();ctx.setLineDash([])}
+ const r=R*sc;
+ for(const u of U){const x=X(u.x),y=Y(u.y);if(x<-r*2||x>W+r*2||y<-r*2||y>H+r*2)continue;
+  ctx.fillStyle='#262626';ctx.strokeStyle=COL[u.st];ctx.lineWidth=Math.max(1,r*0.12);ctx.beginPath();ctx.arc(x,y,r*0.9,0,TAU);ctx.fill();ctx.stroke();
+  if(opt.rings&&r>5){ctx.lineWidth=Math.max(1.5,r*0.22);for(let k=0;k<8;k++){if(u.f[k]<0.05)continue;ctx.strokeStyle=`rgba(255,59,127,${Math.min(1,0.25+u.f[k]*0.75)})`;const a0=u.th+k*SEC-SEC/2+0.06;ctx.beginPath();ctx.arc(x,y,r*0.62,a0,a0+SEC-0.12);ctx.stroke()}}
+  ctx.strokeStyle='#ecebe6';ctx.lineWidth=Math.max(1,r*0.1);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(u.th)*r*0.85,y+Math.sin(u.th)*r*0.85);ctx.stroke()}
+ const cx=X(c.x),cy=Y(c.y);ctx.strokeStyle='#ecebe6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,7,0,TAU);ctx.moveTo(cx-5,cy-5);ctx.lineTo(cx+5,cy+5);ctx.moveTo(cx+5,cy-5);ctx.lineTo(cx-5,cy+5);ctx.stroke();
+}
+const st=document.getElementById('stats');
+const pc=document.getElementById('pc'),pctx=pc.getContext('2d');
+function plot(){const w=pc.clientWidth,h=pc.clientHeight,d=devicePixelRatio||1;if(pc.width!==w*d){pc.width=w*d;pc.height=h*d}
+ pctx.setTransform(d,0,0,d,0,0);pctx.fillStyle='#1e1e1e';pctx.fillRect(0,0,w,h);
+ const L=34,B=26,T=10,Rt=10,xm=Math.max(P.dbrk*1.25,P.d1*1.5),ym=Math.max(7,P.mmax+1),X=v=>L+v/xm*(w-L-Rt),Y=v=>h-B-v/ym*(h-B-T);
+ pctx.strokeStyle='#333';pctx.lineWidth=1;pctx.fillStyle='#9a9993';pctx.font='12px Inter,sans-serif';
+ for(let k=0;k<=ym;k+=(ym>8?2:1)){pctx.beginPath();pctx.moveTo(L,Y(k));pctx.lineTo(w-Rt,Y(k));pctx.stroke();pctx.fillText(k,L-14,Y(k)+4)}
+ for(let k=0;k<=xm;k+=xm>4?1:0.5){pctx.fillText(k,X(k)-4,h-8)}
+ pctx.fillText('distance from COM (blob radii) →',L+6,h-B-4>T+20?T+12:T+12);
+ for(const u of U){pctx.fillStyle=COL[u.st];pctx.beginPath();pctx.arc(X(Math.min(u.dn,xm)),Y(u.n)+((u.x*97%1)-0.5)*6,2.6,0,TAU);pctx.fill()}
+ if(opt.com){pctx.strokeStyle='#35a7dc';pctx.lineWidth=2.5;pctx.beginPath();for(let i=0;i<=200;i++){const v=i/200*xm;const y=Y(need(v,v,v));i?pctx.lineTo(X(v),y):pctx.moveTo(X(v),y)}pctx.stroke();
+  pctx.setLineDash([5,4]);pctx.strokeStyle='#ff3b7f';pctx.beginPath();for(let i=0;i<=200;i++){const v=i/200*xm;const y=Y(need(v,-v,v/P.tail));i?pctx.lineTo(X(v),y):pctx.moveTo(X(v),y)}pctx.stroke();pctx.setLineDash([])}}
+function stats(){const n=[0,0,0,0,0,0];for(const u of U)n[u.st]++;plot();
+ const L=['Interior','Crawling','Front','Detached','Broke away','Trailing'];
+ st.innerHTML=`<div class="stat"><b>${ema.toFixed(3)}</b><span>Mass speed, r/s</span></div><div class="stat"><b>${(ema/(P.v||1)*100).toFixed(1)}%</b><span>of unit speed</span></div><div class="stat"><b>${dist.toFixed(1)}</b><span>COM travel, r</span></div>`+
+ n.map((v,i)=>`<div class="stat"><b>${v}</b><span><i class="dot" style="background:${COL[i]}"></i>${L[i]}</span></div>`).join('')+`<div class="stat"><b>${t.toFixed(0)} s</b><span>Sim time</span></div>`}
+let fc=0;
+function loop(){if(opt.run)for(let s=0;s<P.speed*2;s++)step(1/120);draw();if(++fc%10===0)stats();requestAnimationFrame(loop)}
+fig.addEventListener('pointerdown',e=>{const b=fig.getBoundingClientRect();S={x:(e.clientX-b.left-W/2)/sc+cam.x,y:(e.clientY-b.top-H/2)/sc+cam.y}});
+const tog=(id,k,a,b)=>{const el=document.getElementById(id);el.addEventListener('click',()=>{opt[k]=!opt[k];el.classList.toggle('on',opt[k]);if(a)el.textContent=opt[k]?a:b})};
+tog('play','run','Pause','Play');tog('comc','com');tog('rings','rings');tog('wander','wander');tog('trail','trail');
+const setP=o=>{Object.assign(P,o);for(const k in o){const i=document.getElementById('i_'+k);if(i){i.value=P[k];document.getElementById('o_'+k).textContent=fmt(k,P[k])}}};
+document.getElementById('pslime').addEventListener('click',()=>{setP(PRE.slime);if(!opt.com)document.getElementById('comc').click();build(false)});
+document.getElementById('pround').addEventListener('click',()=>{setP(PRE.round);build(false)});
+document.getElementById('reset').addEventListener('click',()=>build(false));
+document.getElementById('scatter').addEventListener('click',()=>build(true));
+build(false);stats();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

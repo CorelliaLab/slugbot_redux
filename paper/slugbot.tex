@@ -1,0 +1,284 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor={rgb:red,0.18;green,0.56;blue,0.53}]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, November 28, 2026. Project page: \url{https://corellialab.github.io/slugbot/}\\ Code: \url{https://github.com/CorelliaLab/slugbot}}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+
+\title{\vspace{-0.4in}\textbf{Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/slugbot/issues}.}
+  \qquad
+  Claude Opus 5.5\thanks{Anthropic. AI collaborator: implementation, medium reasoning effort (simulations, sweeps, hardware design, figures, video, drafting, site).}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_teaser.png}
+  \caption{One complete life cycle of a 50-robot swarm with no central planner, from the decentralized simulation. Each ring is a robot's LED, colored by its own mode. Robots forage at random (blue); the first to reach food (green) clicks, and listeners converge on the sound (amber, orange); the blob migrates as a slug toward a second food (teal); it ``grows a stalk'' in place as an LED fade (yellow); then it sporulates and scatters (magenta).}
+  \label{fig:teaser}
+\end{figure}
+
+\begin{abstract}
+\noindent
+The social amoeba \textit{Dictyostelium discoideum} spends part of its life as thousands of independent cells and part as a single crawling slug, with no cell in charge. We ask how much of that life cycle a robot swarm can reproduce if each robot can only \emph{touch} its neighbors. We describe a small set of local rules, built around eight bumper sectors and a contact target that depends on distance from the blob's center, under which wheeled robots hold still inside the mass, crawl along its edge, and together migrate as a teardrop-shaped slug. We extend the rules to the full cycle of foraging, aggregation by clicking sounds, migration, ``stalk'' growth and sporulation, and then remove the last central component: each robot builds its own map of the blob from contact lists passed only between touching neighbors. In simulation the maps stay complete until messages become rarer than about one per second. This is a perspective, not a result: we release three browser simulations, parameter sweeps, a \$118-per-robot hardware design without custom electronics, and a brief written for AI coding agents, so that anyone inspired can pick the project up and keep going.
+\end{abstract}
+
+\noindent\textbf{Keywords:} swarm robotics, tactile sensing, decentralized control, bio-inspired robotics, slime mold
+
+\section{Introduction}
+
+Some of the most capable collectives in nature have no leader and no map. When food runs out, \textit{Dictyostelium} amoebae stop living alone. Pulses of a chemical signal, relayed from cell to cell, pull them into a mound; the mound becomes a slug that crawls toward light and heat; the slug becomes a fruiting body, a stalk holding a ball of spores; and the spores scatter to start again~\cite{kessin2001dictyostelium,gregor2010onset}. Every cell runs the same program on local information.
+
+This project began as an undergraduate idea: build robots that do the same thing, sensing and talking only through touch. A ring of pressure sectors around each robot, pushing and being pushed, felt like the right analog of cells jostling in a slug. Two things sparked it: a short popular-science video on the \textit{Dictyostelium} life cycle~\cite{frank2022amoeba}, and a low-cost, easy-to-build soft tactile skin for retrofitting a NAO robot~\cite{burns2022nao}, which suggested that a cheap ring of touch sensors could be a robot's main sense. These are inspirations, not part of this work; the original undergraduate slides are on the project page. The idea was shelved for years. What changed is not the idea but the cost of trying it: the simulations, parameter sweeps, hardware design and this write-up were produced in one afternoon of conversation between a human and an AI collaborator. We think that shift matters for how early-stage ideas should be shared, and we discuss it at the end.
+
+We present the work as a \emph{perspective}: a direction we think is worth exploring, with enough working material that someone can start immediately. Concretely, we offer:
+\begin{itemize}
+  \item \textbf{Touch rules for a crawling slug.} Interior robots hold still; edge robots crawl toward a scent while keeping contact; a contact target that falls with distance from the center produces a packed head and a tapering tail (Sec.~\ref{sec:slug}).
+  \item \textbf{A full life cycle from local signals.} Foraging, aggregation by clicking and binaural hearing, migration, an LED ``stalk'' and sporulation (Sec.~\ref{sec:cycle}).
+  \item \textbf{Maps without a planner.} Robots gossip contact lists only while touching and each reconstructs the blob for itself (Sec.~\ref{sec:decentral}).
+  \item \textbf{A buildable starting point.} A mecanum-drive robot with a Velostat touch skin, wired from off-the-shelf breakout boards, and a repository laid out for AI agents (Sec.~\ref{sec:hardware}).
+\end{itemize}
+
+\section{Related work to spark ideas}
+
+We do not survey the field. These are neighbors we found inspiring, and places a reader might borrow from.
+
+\textbf{Slime molds.} Kessin's book is an approachable tour of \textit{Dictyostelium} biology~\cite{kessin2001dictyostelium}. Gregor et al.\ imaged how collective cAMP pulsing switches on in a population~\cite{gregor2010onset}, the inspiration for our click relay. The plasmodial slime mold \textit{Physarum} famously finds the shortest path through a maze by reshaping its body between food sources~\cite{nakagaki2000maze}, a hint at what a swarm-as-body could compute.
+
+\textbf{Swarms you can actually build.} Kilobots showed that collective algorithms can be tested on hundreds of cheap robots~\cite{rubenstein2012kilobot} and then assembled a thousand of them into shapes using only local communication~\cite{rubenstein2014thousand}. Brambilla et al.\ review swarm robotics from an engineering point of view~\cite{brambilla2013swarm}.
+
+\textbf{Collectives that move as one body.} Particle robots move as a group even though no particle can move on its own~\cite{li2019particle}; smarticles do something similar through mechanical interactions~\cite{savoie2019smarticle}. Slimebot used decentralized control and emergent ``protoplasmic streaming'' to change the shape of a two-dimensional modular robot~\cite{shimizu2005slimebot}. M-Blocks pivot around one another on magnets~\cite{romanishin2013mblocks}.
+
+\textbf{Shape from local rules.} Slavkov et al.\ grew organic shapes in a 300-robot swarm with Turing-style morphogen signaling~\cite{slavkov2018morphogenesis}. The Amoebot model formalizes amoeba-like programmable matter for algorithmic study~\cite{derakhshandeh2014amoebot}.
+
+\textbf{Spreading information.} Our map sharing borrows from epidemic (gossip) protocols for replicated databases~\cite{demers1987epidemic} and from link-state routing, where each router floods its neighbor list and computes the whole network for itself~\cite{moy1998ospf}. Pairing a radio packet with a sound to measure distance comes from the Cricket location system~\cite{priyantha2000cricket}.
+
+\section{The touch-only robot}
+
+Each robot is a disk of radius $r$ (all distances below are in $r$) with eight touch sectors of $45^\circ$. A sector reports a force in $[0,1]$ when a neighbor presses within a thin compliant skin. Robots also sense a noisy direction toward a scent. In the decentralized version they have two microphones, a buzzer, a compass, and a short-range way to exchange messages with robots they are touching. The simulations use simple geometric physics: overlapping disks are pushed apart, and a braked robot is harder to shove than a moving one.
+
+\textbf{Interior or edge.} If a robot's widest untouched arc spans fewer than three sectors, it is \emph{interior}: it brakes and holds still. Crawlers can still nudge it, and that slow drift is part of how the mass moves.
+
+\textbf{Edge crawling.} Otherwise the robot drives along the edge of the mass, choosing the direction around the mass that best matches the scent, while pressing inward toward the blob's center of mass (COM). Pressing toward the COM rather than toward whatever it happens to touch turned out to be essential (Sec.~\ref{sec:lessons}).
+
+\textbf{A contact target set by distance.} Let $d$ be a robot's distance from the COM in units of the blob radius. The robot wants
+\begin{equation}
+  m(d) = \begin{cases}
+    1 + (m_{\max}-1)\left(1 - d/d_1\right)w & d < d_1\\
+    1 & d_1 \le d < d_{\mathrm{brk}}\\
+    0 & d \ge d_{\mathrm{brk}}
+  \end{cases}
+  \label{eq:target}
+\end{equation}
+contacts: many near the center, falling to one at a plateau $d_1$, and zero beyond a break distance where it may let go. Each missing contact adds inward pull, and a leash grows past the plateau. The weight $w$ is 1 ahead of the COM and drops toward 0 behind it at a rate set by an asymmetry parameter; behind the COM the break distance is also stretched.
+
+\textbf{Settling at the front.} A crawler whose outward side faces the scent stops there, but only once it touches at least three robots. Otherwise arrivals stack on the tip and grow a single-file finger.
+
+\textbf{Tail lag.} Satisfied robots behind the COM follow the scent directly instead of circling, and idle until the leash has stretched past the plateau. This lag is what pays out a tail.
+
+\section{From blob to slug}
+\label{sec:slug}
+
+With these rules a packed blob of 60 robots migrates toward a scent: interior robots hold, edge robots crawl forward and settle at the front, and the back peels away. Tail lag trades speed for shape (Fig.~\ref{fig:slug}). With no lag the blob stays round (length/width 1.11) and moves at 17\% of a single robot's wheel speed. At a lag of 0.95 it stretches into a teardrop (length/width 1.99) with a head about twice as wide as its tail, and slows to 11\% of wheel speed. A ``round'' preset without the asymmetry moves broadside, wider than it is long.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_slug_tradeoff.png}
+  \caption{Tail lag trades speed for shape (60 robots, 3 seeds each, mean $\pm$ s.d., measured over 110~s of travel). Higher lag makes slower but more elongated, teardrop-shaped slugs. Dashed line: the symmetric ``round'' preset.}
+  \label{fig:slug}
+\end{figure}
+
+\subsection{Lessons from building the rules}
+\label{sec:lessons}
+
+The failures were as instructive as the rules, and we record them for anyone building on this.
+\begin{itemize}
+  \item \textbf{Chains, not blobs.} When crawlers pressed toward whatever they touched, two crawlers would treat each other as ``the mass'' and wander off together, and the swarm became a lacy network averaging under two contacts per robot. Pressing toward the COM restored a packed blob with about four.
+  \item \textbf{Fingers.} If a single contact sufficed to settle at the front, every arrival stopped on the tip and the front grew into a single-file finger that eventually broke off. Requiring several contacts to settle fills the front in sideways.
+  \item \textbf{Runaway breakaways.} When the COM counted robots that had already left, their departure dragged the COM forward, pushed rear robots past the break distance, and triggered a cascade. Measuring the COM over robots that have not broken away fixes it.
+\end{itemize}
+
+\section{The full life cycle}
+\label{sec:cycle}
+
+Robots start scattered and wander. When food appears, robots that smell it drive to it, and the first to arrive starts clicking. A robot that hears clicks steers toward them using two microphones. Two microphones cannot tell front from back, so a listener first rotates in place until the change in arrival times reveals the side; a robot hearing the sound directly from its side skips the turn. Any robot that touches a clicking robot starts clicking itself, so loudness grows with the blob and it is heard from farther away. Once a robot's view of the blob reaches a threshold share of the swarm (70\%), it becomes a slug member and the slug rules take over, with a second food as the scent. When the COM reaches that food, members hold still and fade their LEDs from yellow to white, our stand-in for a stalk, since wheeled robots cannot climb each other. Then they flash, repel from the remembered center to a set distance, and resume foraging.
+
+In the decentralized simulation (Sec.~\ref{sec:decentral}) every run we tried completed a full cycle with no central controller, at swarm sizes from 20 to 80 (Fig.~\ref{fig:cycle}). Between 84\% and 100\% of each swarm joined the slug; stragglers simply kept foraging. The migration stage dominates the cycle time and grows with swarm size, because larger slugs move more slowly.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_cycle_vs_n.png}
+  \caption{Every decentralized run completed a full life cycle (2 seeds per size). Bars show when each stage began and ended; text gives the share of the swarm that joined the slug.}
+  \label{fig:cycle}
+\end{figure}
+
+\section{No central planner}
+\label{sec:decentral}
+
+The slug rules need each robot's direction and distance to the blob's center, and the stage changes need a count of the blob. A camera could supply both, and our first hardware design uses one. But robots can also work these out themselves.
+
+Each robot publishes an \emph{entry}: its ID, the IDs touching each of its sectors with that sector's compass bearing, its stage, an at-food flag and a version number. A few times per second, robots pass every entry they hold to the robots they are touching, keeping the newer version of each; entries older than a few seconds expire, so robots that leave fade from everyone's maps. This is link-state routing~\cite{moy1998ospf} spread by gossip~\cite{demers1987epidemic}, carried by touch. Because robots hold a fixed compass heading, each link means ``that robot is one diameter away in this direction,'' so a robot can walk the links outward from itself, average paths that disagree, and lay out the whole blob (Fig.~\ref{fig:mapsnap}). From its map it reads off the COM, the blob size, and whether the food lies near the center. Stage changes spread the same way, as rumors inside entries.
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[c]{0.43\linewidth}
+    \includegraphics[width=\linewidth]{figures/fig_map_snapshot.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.54\linewidth}
+    \caption{One robot's private map during migration. Teal: true positions of robots in its map. Dashed purple: where the circled robot believes they are, with lines to the truth. Black and purple crosses: true and estimated COM. A map can briefly include robots that have just left the blob, until their entries expire.}
+    \label{fig:mapsnap}
+  \end{minipage}
+\end{figure}
+
+\subsection{How a robot builds its map}
+\label{sec:mapmath}
+
+In plain terms: every robot writes down who it is touching and in which direction, passes that note to whoever it touches, and keeps the newest note from every robot it hears about. Each note says ``robot $B$ is one robot-width from me, toward the northeast.'' A robot can chain these notes outward from itself, like following directions from one landmark to the next, to place everyone else on its own private sketch of the blob. Because many different chains reach the same robot and each disagrees slightly, the robot then nudges every position until the chains agree as well as they can. Here is that procedure as implemented in the v3 simulation.
+
+\paragraph{Entries.} Robot $i$ publishes an entry
+\begin{equation}
+E_i = \bigl(i,\ s_i,\ \kappa_i,\ a_i,\ \{(j,\theta_{ij})\}_{j \in \mathcal{C}_i}\bigr),
+\qquad
+\theta_{ij} = \hat\psi_i + k_{ij}\,\tfrac{\pi}{4},
+\end{equation}
+where $s_i$ is a version number, $\kappa_i$ the stage key (below), $a_i$ an at-food flag, $\mathcal{C}_i$ the robots touching it, and $k_{ij} \in \{0,\dots,7\}$ the sector that $j$ presses. The bearing $\theta_{ij}$ is the sector's direction in the shared compass frame, using the robot's heading estimate $\hat\psi_i$, which drifts as a random walk with standard deviation $\sigma_\psi\sqrt{t}$. A robot republishes, incrementing $s_i$, whenever its contacts, stage or food flag change, or once a second otherwise.
+
+\paragraph{Gossip.} Every $1/f$ seconds a robot sends every entry it holds to each robot it touches; each transfer is lost with probability $p$. The receiver keeps an incoming $E_k$ only if its $s_k$ is newer than the copy it holds. Entries older than $T$ seconds are ignored (and deleted after $3T$), so robots that leave the blob fade from everyone's maps. This is the flooding step of link-state routing~\cite{moy1998ospf} carried out by epidemic gossip~\cite{demers1987epidemic}, with touch as the only channel.
+
+\paragraph{The graph.} From its current entries, robot $i$ builds a graph whose edges carry displacement vectors,
+\begin{equation}
+\mathbf{d}_{ab} = \ell\,(\cos\theta_{ab},\ \sin\theta_{ab}), \qquad \mathbf{d}_{ba} = -\mathbf{d}_{ab}, \qquad \ell = 2.05\,r,
+\end{equation}
+where $\ell$ is one robot diameter plus a little bumper compression. Usually both robots report the same contact, so most pairs are joined by two slightly different edges, one from each robot's compass.
+
+\paragraph{Layout.} Robot $i$ places itself at the origin, $\mathbf{x}_i = \mathbf{0}$, and walks the graph breadth-first; the first time it reaches $b$ from $a$ it sets $\mathbf{x}_b = \mathbf{x}_a + \mathbf{d}_{ab}$. That first guess depends on which chain arrived first, so it then runs $K = 4$ sweeps of
+\begin{equation}
+\mathbf{x}_b \leftarrow \frac{1}{|\mathcal{N}_b|}\sum_{a \in \mathcal{N}_b} \bigl(\mathbf{x}_a + \mathbf{d}_{ab}\bigr) \qquad \text{for every } b \neq i,
+\label{eq:relax}
+\end{equation}
+updating positions in place. Each update moves $\mathbf{x}_b$ to the point that best agrees with all its neighbors' current positions, so the sweeps are Gauss--Seidel steps on the least-squares problem
+\begin{equation}
+\min_{\{\mathbf{x}_b\}} \sum_{(a,b)} \bigl\lVert \mathbf{x}_b - \mathbf{x}_a - \mathbf{d}_{ab} \bigr\rVert^2 \quad \text{subject to } \mathbf{x}_i = \mathbf{0}.
+\end{equation}
+Four sweeps do not reach the minimum, but they remove most of the disagreement at negligible cost. We wrote this step from first principles; it is a stripped-down cousin of relaxation-based map learning~\cite{duckett2002relaxation} and of graph-based SLAM~\cite{grisetti2010tutorial}, simplified because every robot shares a compass frame, so only positions, not orientations, need solving.
+
+\paragraph{What a robot reads off its map.} With $V_i$ the robots in the map, robot $i$ estimates the blob size and center as
+\begin{equation}
+\hat n_i = |V_i|, \qquad \hat{\mathbf{c}}_i = \frac{1}{\hat n_i}\sum_{b \in V_i} \mathbf{x}_b,
+\end{equation}
+both relative to itself and in compass coordinates, which is exactly what the slug rules need. A clicking robot turns slug when $\hat n_i \ge \lceil \mathrm{thr}\cdot N \rceil$. The food estimate $\hat{\mathbf{f}}_i$ is the at-food robot nearest $\hat{\mathbf{c}}_i$, and growth starts when $\lVert \hat{\mathbf{f}}_i - \hat{\mathbf{c}}_i \rVert$ falls below the arrival threshold.
+
+\paragraph{Stage rumors.} Stages are packed into one number, $\kappa = 5c + s$ for cycle $c$ and stage $s$, so ``later'' always means ``larger.'' Whenever a robot sees a larger $\kappa$ among its current entries whose stage is slug or later, it adopts that stage. Earlier stages (foraging, aggregating) are never adopted by rumor; they depend on what a robot senses itself.
+
+\paragraph{Where the errors come from.} Three sources dominate. \emph{Quantization}: a sector only says that a neighbor lies within $\pm 22.5^\circ$ of its center, which can put the neighbor up to about $0.4\,\ell$ to the side, but these errors are independent across links and the averaging in Eq.~\ref{eq:relax} cancels much of them. \emph{Compass drift}: an error in $\hat\psi_i$ rotates every link robot $i$ reports, and neighbors with different drifts disagree, which bends the map rather than shrinking it, as Fig.~\ref{fig:maps} shows. \emph{Staleness}: news of a robot $h$ contacts away needs several exchanges to arrive. If each hop waits about half an exchange period, $1/(2f(1-p))$, the news survives only if it arrives before it expires, roughly
+\begin{equation}
+f \gtrsim \frac{h}{2T(1-p)}.
+\end{equation}
+In our 50-robot slugs a typical robot is about 9 contacts from the farthest member of its blob, so with $T = 4$~s and $p = 0.1$ this gives $f \gtrsim 1.25$~Hz. This back-of-envelope estimate is consistent with the collapse we measure below about one exchange per second.
+
+\subsection{How good are the maps?}
+
+Fig.~\ref{fig:maps} measures map quality in a 50-robot slug. Maps stay essentially complete with up to 60\% of messages lost, and COM estimates stay within about one robot radius. The real threshold is message rate: below about one exchange per second, maps fall apart and COM error triples. Compass drift does not shrink maps but bends them, steadily increasing COM error. In end-to-end runs with heavy loss and drift, slugs still moved, but the ``arrived at food'' rumor reached few robots before others began to sporulate, a reminder that the stage-change logic is the fragile part.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_maps_vs_comms.png}
+  \caption{Map quality in a 50-robot slug as one communication parameter varies from the default (5~Hz, 10\% loss, 0.5~deg/$\sqrt{\mathrm{s}}$ drift). Top: share of the blob present in each robot's map. Bottom: error in each robot's COM estimate. Mean $\pm$ s.d.\ over 3 seeds.}
+  \label{fig:maps}
+\end{figure}
+
+\section{A buildable starting point}
+\label{sec:hardware}
+
+We designed a first robot that needs no custom electronics (Fig.~\ref{fig:hw}). Four N20 gearmotors with encoders drive 48~mm mecanum wheels, so a robot can move in any direction without turning and its touch sectors stay aligned with the arena. The touch skin is a foam bumper ring over eight Velostat pressure strips, read through one analog multiplexer. An ESP32-S3 development board runs the same behavior rules as the simulation; a ring of twelve addressable LEDs shows the robot's mode. A 2S 1000~mAh battery gives about 1.5~hours of driving. Everything is a breakout module on one protoboard. Parts cost about \$118 per robot, or about \$1,300 for ten robots with shared gear; the decentralized version adds an IMU, two I$^2$S microphones and a buzzer for about \$40 more. The mechanics set the size: two motors back to back plus two wheels need about 135~mm of track, which makes a robot about 200~mm across.
+
+For a first swarm we suggest an overhead camera as a temporary ``oracle'' that broadcasts each robot's COM direction and scent while the touch rules are validated on real contact forces, then replacing it piece by piece with the decentralized design. Full details, wiring and a priced parts list are in the repository.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/hw_architecture.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/hw_mechanical.png}
+  \caption{The MVP robot. Left: architecture, built from breakout boards around an ESP32-S3. Right: mechanical layout, about 200~mm across, with motors on a low deck and electronics above; the bumper band sits at the same height on every robot so bumpers meet bumpers.}
+  \label{fig:hw}
+\end{figure}
+
+\section{Limitations and open questions}
+
+Everything here is simulated with toy physics. Real mecanum robots slide sideways when pushed, Velostat drifts, bumpers meet at seams, and sound echoes; none of this has been measured yet. The simulations are qualitative: they show which rules produce which behaviors, not how a real swarm will perform. Several choices remain open by design:
+\begin{itemize}
+  \item \textbf{Finding the second food} depends on the application: light, heat, a chemical or a beacon. The simulation uses a noisy direction sensor as a stand-in.
+  \item \textbf{The touch-only channel} could be radio messages accepted only when both robots feel the contact at the same moment, infrared through each bumper sector, or electrical contacts. Each trades cost against ambiguity.
+  \item \textbf{Scaling} from tens to hundreds of robots, where maps, rumors and slug speed will all change.
+  \item \textbf{Richer morphology:} slugs that split and merge, competing aggregation centers, flowing around obstacles, and a real analog of the fruiting body.
+  \item \textbf{Applications:} searching a space for a leak or spill, education kits, art installations, or a physical testbed for theories of collective behavior.
+\end{itemize}
+
+\section{Conclusion}
+
+A swarm that senses only by touch can hold together, crawl as a slug, run a full slime-mold life cycle, and, by gossiping contact lists, know its own shape without a central planner, at least in simulation. We hope the idea, the simulations and the build files are a useful starting point. The repository includes a brief for AI agents describing the rules, conventions and open questions, so that a reader can hand the whole project to an agent and ask it to keep going.
+
+\section*{Note on AI collaboration}
+
+The idea, its motivation, and all design decisions and direction are the human author's. Claude Opus 5.5 (Anthropic), running at medium reasoning effort, implemented the simulations, experiment harness and figures, drafted the hardware design and this text under the human author's direction, and checked references against the web. The human author reviewed and edited the final text. We list the AI as a collaborator because that is an accurate description of how the work was done, and we think honest attribution of this kind should become ordinary.
+
+\section*{Acknowledgments}
+The idea behind this project took shape while V.S. was an undergraduate researcher in Magnus Egerstedt's lab~\cite{egerstedt_robotecology}.
+
+\bibliographystyle{unsrtnat}
+\small
+\bibliography{refs}
+\normalsize
+
+\appendix
+\section{Default parameters}
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}l r X@{}}
+    \toprule
+    Parameter & Default & Meaning\\
+    \midrule
+    Wheel speed & 1.6 $r$/s & Crawling speed \\
+    Free-gap threshold & 3 sectors & Narrower free arc means interior \\
+    $m_{\max}$, $d_1$, $d_{\mathrm{brk}}$ & 4, 1.0, 2.5 & Contact target (Eq.~\ref{eq:target}), in blob radii \\
+    Asymmetry, tail stretch & 2, 5 & Contact target drop and break stretch behind the COM \\
+    Tail lag & 0.85 & Idling of satisfied rear robots \\
+    Contacts to settle at front & 3 & Prevents fingers \\
+    Front push & 0.5 & Fraction of speed front robots keep pushing \\
+    Join threshold & 70\% & Share of swarm in a robot's map that starts the slug \\
+    Message rate, loss, lifetime & 5 Hz, 10\%, 4 s & Touch gossip (decentralized) \\
+    Compass drift & 0.5 deg/$\sqrt{\mathrm{s}}$ & Heading error random walk \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Using the repository with an AI agent}
+
+The repository (\url{https://github.com/CorelliaLab/slugbot}) contains the three simulations as single HTML files, a headless harness that runs their own code in Node.js, the sweeps and plotting scripts behind every figure, the hardware design, and \texttt{AGENTS.md}. That file states the rules, house conventions (simulations stay single-file; figures are regenerated by scripts; every citation must pass a deterministic checker) and a list of open questions with suggested first tasks. Pointing a coding agent at the repository and asking it to read \texttt{AGENTS.md} first is the intended way in.
+
+\end{document}

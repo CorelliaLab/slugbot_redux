@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amoeba Swarm Decentralized</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab notebook — plain, exact, a little hand-drawn
+   IDEA: the chalkboard sketches, now with every robot carrying its own private map
+   PICTURE: the arena with click pulses, LED modes, and a tapped robot's believed map drawn over reality
+   COLOUR and TYPE: board #1e1e1e, chalk white; each LED mode owns one colour; Architects Daughter + Inter
+   LAYOUT: modest title, big arena with HUD, selected-robot panel, stage strip, readouts, controls, rules */
+:root{color-scheme:dark;--bg:#151515;--board:#1e1e1e;--ink:#ecebe6;--dim:#9a9993;--chalk:#f2d45c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,46px)/1.05 'Architects Daughter',cursive;margin:0 0 6px;text-wrap:balance}
+h2{font:400 26px/1.1 'Architects Daughter',cursive;margin:28px 0 8px}
+.sub{color:var(--dim);margin:0 0 14px;max-width:70ch}
+.fig{position:relative;height:clamp(360px,64vh,740px);background:var(--board);border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:crosshair}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;pointer-events:none}
+.alert{display:flex;align-items:center;gap:10px;background:rgba(15,15,15,.82);border:1.5px solid var(--mc,#4f7cff);border-radius:8px;padding:7px 12px;max-width:100%}
+.alert i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--mc,#4f7cff);box-shadow:0 0 10px var(--mc,#4f7cff)}
+.alert b{font:600 14px/1.2 Inter,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.alert span{font-size:13px;color:#cfcec8;line-height:1.3}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+.sel{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#202020;border:1px solid #2c2c2c;font-size:14px;color:#cfcec8;min-height:44px}
+.sel b{color:var(--ink)}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.stg{border-radius:8px;padding:7px 8px;background:#202020;border:1px solid #2c2c2c;font-size:13px;line-height:1.25;color:var(--dim)}
+.stg b{display:block;font-size:14px;color:var(--ink);font-weight:600}
+.stg.on{border-color:var(--c);box-shadow:inset 0 -3px 0 var(--c);color:#cfcec8}
+.stg .sw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+@media(max-width:600px){.stg{font-size:12px;padding:6px}.stg .lbl{display:none}}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 4px}
+.stat b{display:block;font:600 22px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--dim);white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #444;background:#262626;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:#151515;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 24px}
+.ctl label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:14px;padding:6px 0}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--chalk);white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;height:32px;accent-color:#b98cff}
+.ctl small{grid-column:1/-1;color:var(--dim);font-size:13px;line-height:1.35}
+details{margin-top:14px;border-top:1px solid #2c2c2c;padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfcec8;margin:6px 0 0}
+ol{padding-left:1.3em;max-width:72ch}li{margin:6px 0}
+.note{color:var(--dim);font-size:14px;max-width:72ch}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Amoeba swarm v3: no central planner</h1>
+<p class="sub">Each robot has an ID and builds its own map of the blob from what its neighbors tell it, and they only talk while touching. Gathering on food works by clicks: the first robot at the food clicks, listeners head toward the sound, and anyone who touches a clicker starts clicking too. Tap a robot to see the map it believes. Tap empty space to drop food.</p>
+
+<div class="fig" id="fig"><canvas id="cv"></canvas>
+<div class="hud"><div class="alert" id="alert"><i></i><div><b id="amode">FORAGING</b><br><span id="adet"></span></div></div></div>
+<div class="hint">Tap a robot to inspect · tap space to drop food</div></div>
+<div class="sel" id="sel"></div>
+
+<div class="stages" id="stages"></div>
+<div class="legend" id="legend"></div>
+<div class="stats" id="stats"></div>
+
+<div class="bar">
+<button id="play" class="on">Pause</button>
+<button id="reset">Restart</button>
+<button id="oracle">COM source: own maps</button>
+<button id="sound" class="on">Show clicks</button>
+<button id="rings">Touch rings</button>
+</div>
+
+<div class="ctl" id="ctl"></div>
+<details><summary>Slug settings (teardrop model)</summary><div class="ctl" id="ctl2"></div></details>
+
+<h2>How each robot works it out alone</h2>
+<ol>
+<li><b>Touch messages only.</b> A robot knows its own ID and which IDs touch which of its 8 sectors. That list, stamped with its compass heading, is its <i>entry</i>. It republishes the entry when its contacts change, or every second, with a rising version number.</li>
+<li><b>Gossip.</b> At the message rate, each robot passes every entry it holds to the robots it's touching, and some messages are dropped at random. A receiver keeps whichever version of each entry is newer. Entries older than the lifetime are ignored, so robots that leave fade out of everyone's map.</li>
+<li><b>Map building.</b> Every touch link says roughly "robot B is one robot-width from A, in that sector's direction." Each robot walks those links outward from itself, then averages the paths that disagree. The result is its own map, from which it reads off the blob's center (COM), its size, and where the food is.</li>
+<li><b>Clicks.</b> Loudness adds up across clickers, so a growing blob is heard from farther away. Two mics give a direction with a front/back mix-up. If the sound isn't directly to its side, a listener rotates in place until the turn settles which side it's on (purple), then drives toward the sound (pale amber).</li>
+<li><b>Spores.</b> After a short budding flash, each robot drives away from the blob center it remembers, using its wheel encoders to track the distance. It stops at the spread distance, or when it runs out of arena, then forages again.</li>
+<li><b>Stage changes by rumor.</b> A clicking robot switches to slug once its own map holds the join threshold share of the swarm. The new stage rides inside its entry, so neighbors adopt it as the entry spreads. The same goes for "arrived at food" (when a robot's map puts the food within the arrival distance of its COM) and for spore.</li>
+</ol>
+<p class="note">Robots know the swarm's total size, their own heading (an IMU with slow drift), and a noisy scent direction for the second food. The oracle switch uses the true COM and true counts instead, for comparison. Robot positions in a map are relative to the robot that owns it, which is how real hardware would see them.</p>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),fig=document.getElementById('fig'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=1,TAU=Math.PI*2,SEC=Math.PI/4,FR=2.5,DEG=Math.PI/180;
+const P={n:50,wv:0.7,smell:6,hear:10,bnoise:15,resolve:45,rotw:60,mhz:5,loss:10,ttl:4,drift:0.5,maphz:4,thr:70,arrive:4,grow:6,spread:12,fdelay:3,speed:3,
+ v:1.6,coh:0.35,mmax:4,d1:1,dbrk:2.5,kdef:0.4,leash:0.4,asym:2,tail:5,lag:0.85,settle:3,gap:3,front:0.72,push:0.5,brake:0.25,noise:0.04,skin:0.35,sn:0.15};
+const defs=[
+ ['n','Units',10,120,1,'Changing this restarts.',1],
+ ['mhz','Touch message rate (Hz)',0.5,20,0.5,'How often each robot passes its entries to robots it touches.',1],
+ ['loss','Message loss (%)',0,80,1,'',1],
+ ['ttl','Entry lifetime (s)',1,15,0.5,'Entries older than this drop out of maps.',1],
+ ['drift','Compass drift (deg/√s)',0,5,0.1,'IMU heading error that skews the link directions a robot reports.',1],
+ ['hear','Hearing range, one clicker (r)',2,40,1,'Loudness adds up, so a big clicking blob is heard farther away.',1],
+ ['bnoise','Sound direction noise (deg)',0,60,1,'',1],
+ ['resolve','Turn to resolve front/back (deg)',5,180,5,'',1],
+ ['rotw','Turn rate while listening (deg/s)',10,180,5,'',1],
+ ['smell','Food smell range (r)',1,20,1,'',1],
+ ['wv','Forage speed (r/s)',0.1,2,0.05,'',1],
+ ['thr','Join threshold (% of swarm)',20,100,1,'A clicking robot turns slug when its own map holds this many.',1],
+ ['arrive','Arrival threshold (r)',0.5,15,0.5,'Growth starts when a robot\'s map puts the food this close to its COM.',1],
+ ['grow','Growth time (s)',1,30,0.5,'',1],
+ ['spread','Spore spread distance (r)',2,40,1,'How far each robot travels from the blob center it remembers before it settles and forages again.',1],
+ ['fdelay','Food delay (s)',0,30,0.5,'',1],
+ ['speed','Sim speed ×',1,10,1,'',1],
+ ['v','Wheel speed (r/s)',0.3,4,0.1,'',2],
+ ['coh','Cohesion bias',0,1.5,0.05,'',2],
+ ['mmax','Contacts wanted at COM',1,6,0.5,'',2],
+ ['d1','Plateau starts (blob radii)',0.2,3,0.05,'',2],
+ ['dbrk','Break distance (blob radii)',0.5,6,0.05,'',2],
+ ['kdef','Pull per missing contact',0,1.5,0.05,'',2],
+ ['leash','COM leash',0,5,0.1,'',2],
+ ['asym','Head/tail asymmetry',0,4,0.1,'',2],
+ ['tail','Tail stretch',1,6,0.1,'',2],
+ ['lag','Tail lag',0,0.95,0.05,'',2],
+ ['settle','Contacts to settle at front',1,4,1,'',2],
+ ['push','Front push',0,1,0.05,'',2],
+ ['front','Front threshold',0.3,0.98,0.01,'',2],
+ ['gap','Free-gap threshold (sectors)',2,6,1,'',2],
+ ['brake','Braked pushability',0.02,1,0.01,'',2],
+ ['noise','Drift noise',0,0.3,0.01,'',2]
+];
+const fmt=(k,v)=>Number.isInteger(+defs.find(d=>d[0]===k)[4])?String(v):(+v).toFixed(2);
+for(const g of [1,2])document.getElementById(g===1?'ctl':'ctl2').innerHTML=defs.filter(d=>d[6]===g).map(([k,l,a,b,s,h])=>`<label>${l}<output id="o_${k}"></output><input type="range" id="i_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}">${h?`<small>${h}</small>`:''}</label>`).join('');
+for(const [k] of defs){const i=document.getElementById('i_'+k),o=document.getElementById('o_'+k);o.textContent=fmt(k,P[k]);
+ i.addEventListener('input',()=>{P[k]=+i.value;o.textContent=fmt(k,P[k]);if(k==='n')build()});}
+
+const LED={wander:'#4f7cff',seek:'#ffb347',listen:'#b98cff',heard:'#ffd08a',join:'#ff6a1f',slug:'#35d0c0',grow:'#f2d45c',spore:'#ff3bd0'};
+const LEDN={wander:'Foraging',seek:'Smells food',listen:'Turning to resolve sound',heard:'Heading to clicks',join:'Clicking',slug:'Slug',grow:'Growing',spore:'Spore'};
+const STG=[['FORAGING','Forage','wander','wander & listen'],['AGGREGATING','Aggregate','join','click & gather'],['SLUG','Slug','slug','migrate on own maps'],['GROWING STALK','Grow','grow','LED fade in place'],['SPORULATING','Spore','spore','repel & disperse']];
+document.getElementById('legend').innerHTML=Object.keys(LED).map(k=>`<span><i class="dot" style="background:${LED[k]}"></i>${LEDN[k]}</span>`).join('');
+document.getElementById('stages').innerHTML=STG.map((s,i)=>`<div class="stg" id="sg${i}" style="--c:${LED[s[2]]}"><b><i class="sw"></i>${i+1}. ${s[1]}</b><span class="lbl">${s[3]}</span></div>`).join('');
+
+let U=[],AW=72,AH=60,t=0,env={f1:null,f2:null,timer:0},sel=-1,stats={},trueComp=[];
+const opt={run:true,oracle:false,sound:true,rings:false};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v)};
+const wrap=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const LINK=2.05*R;
+
+function build(){
+ const asp=Math.max(0.5,Math.min(2.2,(fig.clientWidth||800)/(fig.clientHeight||500))),area=P.n*90;
+ AW=Math.sqrt(area*asp);AH=area/AW;U=[];
+ for(let i=0;i<P.n;i++){let x,y,ok,k=0;do{x=rnd(-AW/2+2,AW/2-2);y=rnd(-AH/2+2,AH/2-2);ok=U.every(u=>Math.hypot(u.x-x,u.y-y)>3)}while(!ok&&++k<50);
+  U.push({id:i,x,y,th:rnd(-Math.PI,Math.PI),yb:0,wa:rnd(0,TAU),ds:Math.random()<.5?1:-1,lost:0,st:0,f:new Float32Array(8),cx:0,cy:0,n:0,nb:[],nbk:[],v:0,
+   stage:0,cycle:1,sk:5,mem:false,click:false,mode:'wander',gp:0,db:new Map(),seq:0,nkey:'',ownBorn:-9,mt:Math.random()/P.mhz,mapT:Math.random()/P.maphz,
+   map:new Map([[i,[0,0]]]),en:1,erel:[0,0],efood:null,maxSk:5,amb:0,racc:0,rdir:Math.random()<.5?1:-1,quiet:0,lastClick:-9,gT:0,sT:0,free:0,atFood:false,bear:0})}
+ env={f1:null,f2:null,timer:0};t=0;sel=-1;
+}
+function setStage(u,cy,s){u.cycle=cy;u.stage=s;u.sk=cy*5+s;
+ if(s===0){u.mem=false;u.click=false;u.db.clear();u.map=new Map([[u.id,[0,0]]]);u.en=1;u.erel=[0,0];u.efood=null;u.maxSk=u.sk;u.amb=0}
+ if(s===1)u.click=true;
+ if(s===2){if(!env.f2){env.f2=spawnFood2(trueCom(o=>o.stage>=1&&o.cycle===cy)||{x:u.x,y:u.y});env.f1=null}u.noF=0;u.mem=true;u.click=false;u.ds=Math.random()<.5?1:-1;u.lost=0;u.st=0}
+ if(s===3){u.gT=0;u.gp=0}
+ if(s===4){u.sT=0;u.free=0;u.sC=[u.x+u.erel[0],u.y+u.erel[1]]}
+}
+const spawnFood=()=>({x:rnd(-AW/2+6,AW/2-6),y:rnd(-AH/2+6,AH/2-6)});
+function spawnFood2(c){let best=null;for(let k=0;k<80;k++){const p=spawnFood(),d=Math.hypot(p.x-c.x,p.y-c.y);if(d>Math.min(AW,AH)*0.45){best=p;break}if(!best||d>Math.hypot(best.x-c.x,best.y-c.y))best=p}return best}
+function trueCom(f){let x=0,y=0,k=0;for(const u of U)if(f(u)){x+=u.x;y+=u.y;k++}return k?{x:x/k,y:y/k,k}:null}
+const need=(dn,f,dnb)=>{if(dnb>=P.dbrk)return 0;if(dn>=P.d1)return 1;const w=f>=0?1:Math.max(0,1+P.asym*f);return 1+(P.mmax-1)*(1-dn/P.d1)*w};
+
+// each robot rebuilds its private map from the entries it holds
+function computeMap(u){
+ const adj=new Map(),add=(a,b,vx,vy)=>{let l=adj.get(a);if(!l)adj.set(a,l=[]);l.push([b,vx,vy])};
+ let mx=u.sk;const foods=[];
+ for(const [id,e] of u.db){const age=t-e.born;if(age>P.ttl*3){u.db.delete(id);continue}if(age>P.ttl)continue;
+  if(e.sk>mx)mx=e.sk;if(e.food)foods.push(id);
+  for(const [b,ang] of e.links){const vx=LINK*Math.cos(ang),vy=LINK*Math.sin(ang);add(id,b,vx,vy);add(b,id,-vx,-vy)}}
+ const pos=new Map([[u.id,[0,0]]]),q=[u.id];
+ while(q.length){const a=q.shift(),pa=pos.get(a);for(const [b,vx,vy] of adj.get(a)||[])if(!pos.has(b)){pos.set(b,[pa[0]+vx,pa[1]+vy]);q.push(b)}}
+ for(let it=0;it<4;it++)for(const [id,p] of pos){if(id===u.id)continue;let sx=0,sy=0,k=0;for(const [b,vx,vy] of adj.get(id)||[]){const pb=pos.get(b);if(pb){sx+=pb[0]-vx;sy+=pb[1]-vy;k++}}if(k){p[0]=sx/k;p[1]=sy/k}}
+ let cx=0,cy=0;for(const p of pos.values()){cx+=p[0];cy+=p[1]}
+ u.map=pos;u.en=pos.size;u.erel=[cx/pos.size,cy/pos.size];u.maxSk=mx;
+ u.efood=null;let bd=1e9;for(const id of foods){const p=pos.get(id);if(p){const d=Math.hypot(p[0]-u.erel[0],p[1]-u.erel[1]);if(d<bd){bd=d;u.efood=p}}}
+}
+
+function wander(u,dt){u.wa+=gauss()*0.8*Math.sqrt(dt);let dx=Math.cos(u.wa),dy=Math.sin(u.wa);const m=4;
+ if(u.x<-AW/2+m)dx+=1.5;if(u.x>AW/2-m)dx-=1.5;if(u.y<-AH/2+m)dy+=1.5;if(u.y>AH/2-m)dy-=1.5;
+ if(Math.abs(u.x)>AW/2-m||Math.abs(u.y)>AH/2-m)u.wa=Math.atan2(dy,dx);u.mode='wander';return[dx,dy,P.wv,0]}
+
+function slugUnit(u,C,act,gap,dt,gx,gy){
+ let dx=0,dy=0,sp=0;u.mode='slug';
+ if(act===0){u.lost+=dt;sp=P.v;if(u.m===0){u.st=4;dx=gx;dy=gy}else{u.st=3;dx=C.x-u.x;dy=C.y-u.y}}
+ else{u.lost=0;
+  if(gap<P.gap){u.st=0;sp=0}
+  else{const qx=C.x-u.x,qy=C.y-u.y,ql=Math.hypot(qx,qy)||1,nx=qx/ql,ny=qy/ql;
+   const fr=-(gx*nx+gy*ny),tx=-ny,ty=nx,gtn=gx*tx+gy*ty;if(Math.abs(gtn)>0.15)u.ds=Math.sign(gtn);
+   if(u.m===0){u.st=4;dx=gx;dy=gy;sp=P.v}
+   else if(fr>P.front&&u.n>=Math.max(P.settle,u.m)){u.st=2;dx=gx+nx*0.6;dy=gy+ny*0.6;sp=P.push*P.v*Math.max(0,Math.min(1,(P.d1-u.dn)*4))}
+   else{u.st=1;sp=P.v;const str=Math.max(0,(u.fw<0?u.dnb:u.dn)-P.d1),kin=P.coh+P.kdef*Math.max(0,u.m-u.n)+P.leash*str,tau=u.fw<0?Math.min(1,-u.fw*P.asym*0.5):0;
+    dx=tx*u.ds*(1-tau)+gx*tau+nx*kin;dy=ty*u.ds*(1-tau)+gy*tau+ny*kin;
+    if(u.n>=u.m&&tau>0){sp*=Math.min(1,1-P.lag*tau+P.leash*str);if(sp<0.05*P.v)sp=0}}}}
+ return[dx,dy,sp,0]}
+
+function step(dt){
+ const N=U.length,reach=2*R+P.skin;t+=dt;
+ for(const u of U){u.f.fill(0);u.cx=0;u.cy=0;u.n=0;u.nb.length=0;u.nbk.length=0;u.yb+=gauss()*P.drift*DEG*Math.sqrt(dt)}
+ for(let i=0;i<N;i++){const a=U[i];for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>reach*reach)continue;
+  const d=Math.sqrt(d2)||1e-6,s=Math.min(1.5,(reach-d)/P.skin),ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx);a.n++;b.n++;
+  let k=((Math.round(wrap(ang-a.th)/SEC)%8)+8)%8;if(s>a.f[k])a.f[k]=s;a.cx+=s*ux;a.cy+=s*uy;a.nb.push(j);a.nbk.push(k);
+  k=((Math.round(wrap(ang+Math.PI-b.th)/SEC)%8)+8)%8;if(s>b.f[k])b.f[k]=s;b.cx-=s*ux;b.cy-=s*uy;b.nb.push(i);b.nbk.push(k)}}
+ // own entries
+ for(const u of U){u.atFood=!!(env.f2&&Math.hypot(u.x-env.f2.x,u.y-env.f2.y)<FR+R+0.6);
+  const key=u.nb.slice().sort((a,b)=>a-b).join(',')+'|'+u.sk+'|'+u.atFood;
+  if(key!==u.nkey||t-u.ownBorn>1){u.nkey=key;u.ownBorn=t;
+   u.db.set(u.id,{seq:++u.seq,born:t,sk:u.sk,food:u.atFood,links:u.nb.map((j,ii)=>[U[j].id,wrap(u.th+u.yb+u.nbk[ii]*SEC)])})}}
+ // touch-only gossip
+ for(const u of U){u.mt-=dt;if(u.mt>0)continue;u.mt+=1/P.mhz;
+  for(const j of u.nb){if(Math.random()*100<P.loss)continue;const b=U[j];for(const [id,e] of u.db){const o=b.db.get(id);if(!o||e.seq>o.seq)b.db.set(id,e)}}}
+ for(const u of U){u.mapT-=dt;if(u.mapT<=0){u.mapT+=1/P.maphz;computeMap(u);if(u.maxSk>u.sk&&u.maxSk%5>=2)setStage(u,Math.floor(u.maxSk/5),u.maxSk%5)}}
+ // environment
+ if(!env.f1&&!env.f2){if(U.filter(u=>u.stage===0).length>=0.9*N){env.timer+=dt;if(env.timer>=P.fdelay){env.f1=spawnFood();env.timer=0}}else env.timer=0}
+ if(env.f2&&!U.some(u=>u.stage===2||u.stage===3))env.f2=null;
+ const memC=trueCom(u=>u.mem&&u.stage>=2&&u.st!==4),joinedN=U.filter(u=>u.stage===1).length,clickers=U.filter(u=>u.click);
+ const thrN=Math.ceil(P.thr/100*N);
+ for(const u of U){
+  let act=0,gap=0,run=0;for(let k=0;k<16;k++){const on=u.f[k%8]>0.05;if(k<8&&on)act++;run=on?0:run+1;if(run>gap)gap=run}gap=Math.min(gap,8);
+  let r=[0,0,0,0];
+  if(u.stage===0){
+   if(env.f1){const df=Math.hypot(env.f1.x-u.x,env.f1.y-u.y);
+    if(df<FR+R+0.6||u.nb.some(j=>U[j].click)){setStage(u,u.cycle,1);r=[0,0,0,0]}
+    else if(df<P.smell){u.mode='seek';u.amb=0;r=[env.f1.x-u.x,env.f1.y-u.y,P.v,0]}
+    else{let I=0,sx=0,sy=0;for(const c of clickers){const ex=c.x-u.x,ey=c.y-u.y,d=Math.max(Math.hypot(ex,ey),2*R),w=P.hear/d;I+=w;sx+=w*ex/d;sy+=w*ey/d}
+     if(I>=1){u.quiet=0;const beta=Math.atan2(sy,sx),al=wrap(beta-u.th);
+      if(u.amb!==2){if(Math.abs(Math.cos(al))<0.25)u.amb=2;else{u.amb=1;u.racc+=P.rotw*DEG*dt;if(u.racc>=P.resolve*DEG){u.amb=2;u.racc=0}}}
+      if(u.amb===2){u.mode='heard';const b=beta+gauss()*P.bnoise*DEG*Math.sqrt(dt*4);u.bear=b;r=[Math.cos(b),Math.sin(b),P.v,0]}
+      else{u.mode='listen';r=[0,0,0,u.rdir*P.rotw*DEG]}}
+     else{u.quiet+=dt;if(u.quiet>2){u.amb=0;u.racc=0}r=wander(u,dt)}}}
+   else{u.amb=0;r=wander(u,dt)}}
+  if(u.stage===1){u.mode='join';u.amb=0;u.noF1=env.f1?0:(u.noF1||0)+dt;if(u.noF1>5){setStage(u,u.cycle,0);u.noF1=0}
+   if(t-u.lastClick>0.5+Math.random()*0.2)u.lastClick=t;
+   if(env.f1){const df=Math.hypot(env.f1.x-u.x,env.f1.y-u.y);r=df<FR+R+0.6||u.n>=4?[0,0,0,0]:[env.f1.x-u.x,env.f1.y-u.y,P.v*0.6,0]}
+   const cnt=opt.oracle?joinedN:u.en;if(cnt>=thrN)setStage(u,u.cycle,2)}
+  if(u.stage===2){
+   u.noF=env.f2?0:(u.noF||0)+dt;
+   if(u.noF>5||(u.en<=1&&act===0&&u.lost>3&&!opt.oracle)){setStage(u,u.cycle+1,0);r=wander(u,dt)}
+   else if(!env.f2)r=[0,0,0,0];
+   else{const C=opt.oracle?(memC||{x:u.x,y:u.y}):{x:u.x+u.erel[0],y:u.y+u.erel[1]},cnt=opt.oracle?(memC?memC.k:1):u.en,rb=1.05*Math.sqrt(Math.max(1,cnt))*R;
+    let gx=env.f2.x-u.x,gy=env.f2.y-u.y,gl=Math.hypot(gx,gy)||1;gx=gx/gl+gauss()*P.sn;gy=gy/gl+gauss()*P.sn;gl=Math.hypot(gx,gy)||1;gx/=gl;gy/=gl;
+    let hx=env.f2.x-C.x,hy=env.f2.y-C.y,hl=Math.hypot(hx,hy)||1;hx/=hl;hy/=hl;
+    const rx=u.x-C.x,ry=u.y-C.y,f=(rx*hx+ry*hy)/rb,p=(-rx*hy+ry*hx)/rb;u.dn=Math.hypot(f,p);u.fw=f;u.dnb=Math.hypot(f<0?f/P.tail:f,p);u.m=need(u.dn,u.fw,u.dnb);
+    r=slugUnit(u,C,act,gap,dt,gx,gy);
+    const arrived=opt.oracle?(memC&&Math.hypot(memC.x-env.f2.x,memC.y-env.f2.y)<P.arrive):(u.efood&&Math.hypot(u.efood[0]-u.erel[0],u.efood[1]-u.erel[1])<P.arrive);
+    if(arrived)setStage(u,u.cycle,3)}}
+  if(u.stage===3){u.mode='grow';u.gT+=dt;const d=Math.hypot(u.erel[0],u.erel[1])/(1.05*Math.sqrt(Math.max(1,u.en)));u.gp=Math.max(0,Math.min(1,u.gT/P.grow*1.6-d*0.45));
+   if(env.f2&&!u.atFood&&u.n<3){const dx=env.f2.x-u.x,dy=env.f2.y-u.y;r=[dx,dy,P.v*0.5,0]}else r=[0,0,0,0];
+   if(u.gT>=P.grow)setStage(u,u.cycle,4)}
+  if(u.stage===4){u.mode='spore';u.sT+=dt;u.free=act?0:u.free+dt;
+   // dead-reckoned distance from the blob center it remembered when sporulation began
+   const ox=u.x-u.sC[0],oy=u.y-u.sC[1],od=Math.hypot(ox,oy),cl=Math.hypot(u.cx,u.cy),out=od>=P.spread;
+   if(u.sT<1.5)r=[0,0,0,0];
+   else{let dx=0,dy=0;if(!out){dx=(od>1e-3?ox/od:Math.cos(u.wa))*0.7+Math.cos(u.wa)*0.3;dy=(od>1e-3?oy/od:Math.sin(u.wa))*0.7+Math.sin(u.wa)*0.3}if(cl>0){dx-=u.cx/cl;dy-=u.cy/cl}
+    const m=3;if(u.x<-AW/2+m)dx+=1;if(u.x>AW/2-m)dx-=1;if(u.y<-AH/2+m)dy+=1;if(u.y>AH/2-m)dy-=1;
+    r=[dx,dy,!out?P.v:(act?P.v*0.6:0),0]}
+   if((out&&u.sT>4&&(u.free>2||u.sT>10))||u.sT>30)setStage(u,u.cycle+1,0)}
+  const [dx,dy,sp,w]=r,l=Math.hypot(dx,dy);let vx=0,vy=0;if(sp>0&&l>0){vx=dx/l*sp;vy=dy/l*sp}
+  u.th=wrap(u.th+w*dt);u.x+=vx*dt;u.y+=vy*dt;u.v=Math.hypot(vx,vy)+Math.abs(w)*0.01;
+  const nz=P.noise*Math.sqrt(dt)*3;u.x+=gauss()*nz;u.y+=gauss()*nz;
+ }
+ for(let it=0;it<3;it++)for(let i=0;i<N;i++){const a=U[i],wa=a.v===0?P.brake:1;for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R)continue;
+  const d=Math.sqrt(d2)||1e-6,c=(2*R-d),wb=b.v===0?P.brake:1,ux=dx/d,uy=dy/d,sa=c*wa/(wa+wb),sb=c*wb/(wa+wb);a.x-=ux*sa;a.y-=uy*sa;b.x+=ux*sb;b.y+=uy*sb}}
+ for(const u of U){u.x=Math.max(-AW/2+R,Math.min(AW/2-R,u.x));u.y=Math.max(-AH/2+R,Math.min(AH/2-R,u.y))}
+}
+
+// truth for scoring: contact-connected components
+function components(){const c=new Array(U.length).fill(-1);let k=0;for(let i=0;i<U.length;i++){if(c[i]>=0)continue;const q=[i];c[i]=k;while(q.length){const a=q.pop();for(const j of U[a].nb)if(c[j]<0){c[j]=k;q.push(j)}}k++}
+ const size=new Array(k).fill(0);c.forEach(x=>size[x]++);return{c,size}}
+function score(u){ // how good is this robot's private map?
+ let err=0,k=0;for(const [id,p] of u.map){const o=U[id];if(!o)continue;err+=Math.hypot(u.x+p[0]-o.x,u.y+p[1]-o.y);k++}
+ const comp=trueComp.c?trueComp.c[u.id]:0,members=[];if(trueComp.c)U.forEach((o,i)=>{if(trueComp.c[i]===comp)members.push(o)});
+ let tx=0,ty=0;for(const o of members){tx+=o.x;ty+=o.y}tx/=members.length||1;ty/=members.length||1;
+ const ex=u.x+u.erel[0],ey=u.y+u.erel[1],comErr=Math.hypot(ex-tx,ey-ty);
+ const a1=Math.atan2(ey-u.y,ex-u.x),a2=Math.atan2(ty-u.y,tx-u.x),dist=Math.hypot(tx-u.x,ty-u.y);
+ return{know:u.en,truth:members.length,mapErr:k?err/k:0,comErr,angErr:dist>1.5?Math.abs(wrap(a1-a2))/DEG:0,tc:{x:tx,y:ty}}}
+
+let W=0,H=0,dpr=1,sc=10;
+const ro=new ResizeObserver(()=>{dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr});ro.observe(fig);
+const mix=(a,b,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+function ledOf(u){if(u.mode==='grow')return mix('#f2d45c','#ffffff',u.gp);if(u.mode==='spore'&&u.sT<1.5)return(Math.floor(u.sT*6)%2)?'#ffffff':LED.spore;return LED[u.mode]}
+const geom=()=>{const top=56;sc=Math.max(0.5,Math.min((W-16)/AW,(H-top-12)/AH));return{ox:W/2,oy:top+(H-top-12)/2}};
+function cross(x,y,s,col,dash){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash?[3,3]:[]);ctx.beginPath();ctx.arc(x,y,s,0,TAU);ctx.moveTo(x-s*0.7,y-s*0.7);ctx.lineTo(x+s*0.7,y+s*0.7);ctx.moveTo(x+s*0.7,y-s*0.7);ctx.lineTo(x-s*0.7,y+s*0.7);ctx.stroke();ctx.setLineDash([])}
+function draw(){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#151515';ctx.fillRect(0,0,W,H);
+ const {ox,oy}=geom(),X=x=>ox+x*sc,Y=y=>oy+y*sc;
+ ctx.fillStyle='#1e1e1e';ctx.fillRect(X(-AW/2),Y(-AH/2),AW*sc,AH*sc);
+ ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;ctx.beginPath();for(let x=-Math.floor(AW/10)*5;x<=AW/2;x+=5){ctx.moveTo(X(x),Y(-AH/2));ctx.lineTo(X(x),Y(AH/2))}for(let y=-Math.floor(AH/10)*5;y<=AH/2;y+=5){ctx.moveTo(X(-AW/2),Y(y));ctx.lineTo(X(AW/2),Y(y))}ctx.stroke();
+ ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.strokeRect(X(-AW/2),Y(-AH/2),AW*sc,AH*sc);
+ for(const F of [env.f1,env.f2]){if(!F)continue;const fx=X(F.x),fy=Y(F.y),gr=ctx.createRadialGradient(fx,fy,0,fx,fy,FR*sc);gr.addColorStop(0,'#b8f0a0');gr.addColorStop(1,'#3e8f3a');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(fx,fy,FR*sc,0,TAU);ctx.fill()}
+ if(env.f1){ctx.strokeStyle='rgba(124,214,110,.4)';ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(env.f1.x),Y(env.f1.y),P.smell*sc,0,TAU);ctx.stroke();ctx.setLineDash([])}
+ if(opt.sound&&!reduce)for(const u of U){if(!u.click)continue;const age=t-u.lastClick;if(age<0||age>0.9)continue;ctx.strokeStyle=`rgba(255,106,31,${0.55*(1-age/0.9)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(u.x),Y(u.y),(1+age*10)*sc,0,TAU);ctx.stroke()}
+ const r=R*sc;
+ for(const u of U){const x=X(u.x),y=Y(u.y),col=ledOf(u);
+  ctx.fillStyle='#262626';ctx.beginPath();ctx.arc(x,y,r*0.92,0,TAU);ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=Math.max(1.5,r*0.26);ctx.beginPath();ctx.arc(x,y,r*0.78,0,TAU);ctx.stroke();
+  if(opt.rings&&r>5){ctx.lineWidth=Math.max(1,r*0.16);for(let k=0;k<8;k++){if(u.f[k]<0.05)continue;ctx.strokeStyle=`rgba(255,59,127,${Math.min(1,0.25+u.f[k]*0.75)})`;const a0=u.th+k*SEC-SEC/2+0.08;ctx.beginPath();ctx.arc(x,y,r*0.45,a0,a0+SEC-0.16);ctx.stroke()}}
+  ctx.strokeStyle='#ecebe6';ctx.lineWidth=Math.max(1,r*0.12);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(u.th)*r*0.9,y+Math.sin(u.th)*r*0.9);ctx.stroke()}
+ if(sel>=0&&U[sel]){const u=U[sel],s=score(u);
+  ctx.lineWidth=1;for(const [id,p] of u.map){const o=U[id];if(!o)continue;const gx=X(u.x+p[0]),gy=Y(u.y+p[1]);
+   ctx.strokeStyle='rgba(185,140,255,.5)';ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(X(o.x),Y(o.y));ctx.stroke();
+   ctx.strokeStyle='rgba(185,140,255,.95)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(gx,gy,r*0.85,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  cross(X(s.tc.x),Y(s.tc.y),7,'#ecebe6',false);cross(X(u.x+u.erel[0]),Y(u.y+u.erel[1]),7,'#b98cff',true);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X(u.x),Y(u.y),r*1.35,0,TAU);ctx.stroke();
+  ctx.fillStyle='#ffffff';ctx.font='600 12px Inter,sans-serif';ctx.fillText('#'+u.id,X(u.x)+r*1.5,Y(u.y)-r*1.2)}
+}
+const al=document.getElementById('alert'),am=document.getElementById('amode'),ad=document.getElementById('adet'),st=document.getElementById('stats'),selEl=document.getElementById('sel');
+function hud(){trueComp=components();const N=U.length;
+ const cc={};for(const u of U)cc[u.cycle]=(cc[u.cycle]||0)+1;const maxC=+Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||b-a)[0],cur=U.filter(u=>u.cycle===maxC),lead=Math.max(...cur.map(u=>u.stage));
+ const cnt={};for(const u of U)cnt[u.mode]=(cnt[u.mode]||0)+1;
+ const mem=U.filter(u=>u.stage>=2&&u.stage<=3);let ce=0,full=0;for(const u of mem){const s=score(u);ce+=s.comErr;if(s.know>=s.truth)full++}
+ let m=STG[lead][0],d='';
+ if(lead===0)d=env.f1?`Food is out · ${cnt.heard||0} heading to clicks, ${cnt.listen||0} turning, ${cnt.seek||0} smell it`:`Wandering · food in ${Math.max(0,P.fdelay-env.timer).toFixed(1)} s`;
+ if(lead===1)d=`${U.filter(u=>u.stage===1).length}/${N} clicking (need ${Math.ceil(P.thr/100*N)} in a robot's map) · ${cnt.heard||0} approaching, ${cnt.listen||0} turning`;
+ if(lead===2)d=`${mem.length} in slug · ${full}/${mem.length} maps complete · avg COM error ${(mem.length?ce/mem.length:0).toFixed(1)} r`;
+ if(lead===3)d=`${U.filter(u=>u.stage===3).length} growing · others joining by rumor`;
+ if(lead===4)d=`${U.filter(u=>u.stage===4).length} dispersing`;
+ al.style.setProperty('--mc',LED[STG[lead][2]]);am.textContent=m+(opt.oracle?' · ORACLE':'');ad.textContent=d;
+ STG.forEach((_,i)=>document.getElementById('sg'+i).classList.toggle('on',i===lead));
+ st.innerHTML=`<div class="stat"><b>${maxC}</b><span>Cycle</span></div><div class="stat"><b>${t.toFixed(0)} s</b><span>Sim time</span></div>`+
+  Object.keys(LED).filter(k=>cnt[k]).map(k=>`<div class="stat"><b>${cnt[k]}</b><span><i class="dot" style="background:${LED[k]}"></i>${LEDN[k]}</span></div>`).join('');
+ if(sel>=0&&U[sel]){const u=U[sel],s=score(u);let age=0,k=0;for(const e of u.db.values()){if(t-e.born<=P.ttl){age+=t-e.born;k++}}
+  selEl.innerHTML=`<b>Robot #${u.id}</b> · ${STG[u.stage][1]}, cycle ${u.cycle} · knows <b>${s.know}</b> of ${s.truth} robots in its blob · map error ${s.mapErr.toFixed(2)} r · COM off by ${s.comErr.toFixed(2)} r${s.angErr?` (${s.angErr.toFixed(0)}°)`:''} · entries avg ${(k?age/k:0).toFixed(1)} s old. Purple dashed circles = where it thinks robots are; lines lead to where they really are. Dashed ⊗ = its COM, white ⊗ = true.`}
+ else selEl.textContent='Tap a robot to see its own map of the blob, compared with reality.'}
+let fc=0;
+function loop(){requestAnimationFrame(loop);if(!W){W=fig.clientWidth;H=fig.clientHeight;dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr}if(W<60||H<80)return;
+ try{if(opt.run)for(let s=0;s<P.speed*2;s++)step(1/120);draw();if(++fc%8===0)hud()}catch(err){console.error(err)}}
+fig.addEventListener('pointerdown',e=>{const b=fig.getBoundingClientRect(),{ox,oy}=geom(),wx=(e.clientX-b.left-ox)/sc,wy=(e.clientY-b.top-oy)/sc;
+ let best=-1,bd=2.2*R;U.forEach((u,i)=>{const d=Math.hypot(u.x-wx,u.y-wy);if(d<bd){bd=d;best=i}});
+ if(best>=0){sel=sel===best?-1:best;hud();return}
+ const p={x:Math.max(-AW/2+FR,Math.min(AW/2-FR,wx)),y:Math.max(-AH/2+FR,Math.min(AH/2-FR,wy))};
+ if(env.f2)env.f2=p;else env.f1=p});
+const tog=(id,k,a,b)=>{const el=document.getElementById(id);el.addEventListener('click',()=>{opt[k]=!opt[k];el.classList.toggle('on',opt[k]);if(a)el.textContent=opt[k]?a:b})};
+tog('play','run','Pause','Play');tog('oracle','oracle','COM source: oracle','COM source: own maps');tog('sound','sound');tog('rings','rings');
+document.getElementById('reset').addEventListener('click',build);
+build();hud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

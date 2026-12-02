@@ -1,0 +1,90 @@
+[
+ {
+  "n": 20,
+  "seed": 11,
+  "food": 3.5,
+  "slug": 16.5,
+  "grow": 78,
+  "spore": 84,
+  "done": 107.5,
+  "slugFrac": 0.9,
+  "completed": true
+ },
+ {
+  "n": 20,
+  "seed": 22,
+  "food": 3.5,
+  "slug": 27.5,
+  "grow": 46.5,
+  "spore": 52.5,
+  "done": 76.5,
+  "slugFrac": 0.85,
+  "completed": true
+ },
+ {
+  "n": 35,
+  "seed": 11,
+  "food": 3.5,
+  "slug": 26,
+  "grow": 108.5,
+  "spore": 114.5,
+  "done": 145,
+  "slugFrac": 1,
+  "completed": true
+ },
+ {
+  "n": 35,
+  "seed": 22,
+  "food": 3.5,
+  "slug": 30.5,
+  "grow": 114,
+  "spore": 120,
+  "done": 159,
+  "slugFrac": 0.9142857142857143,
+  "completed": true
+ },
+ {
+  "n": 50,
+  "seed": 11,
+  "food": 3.5,
+  "slug": 48,
+  "grow": 189,
+  "spore": 195,
+  "done": 284,
+  "slugFrac": 0.84,
+  "completed": true
+ },
+ {
+  "n": 50,
+  "seed": 22,
+  "food": 3.5,
+  "slug": 53,
+  "grow": 185,
+  "spore": 191,
+  "done": 221.5,
+  "slugFrac": 0.94,
+  "completed": true
+ },
+ {
+  "n": 80,
+  "seed": 11,
+  "food": 3.5,
+  "slug": 41.5,
+  "grow": 267,
+  "spore": 273,
+  "done": 304,
+  "slugFrac": 0.8875,
+  "completed": true
+ },
+ {
+  "n": 80,
+  "seed": 22,
+  "food": 3.5,
+  "slug": 33.5,
+  "grow": 210,
+  "spore": 216,
+  "done": 246.5,
+  "slugFrac": 0.925,
+  "completed": true
+ }
+]

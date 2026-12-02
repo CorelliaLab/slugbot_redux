@@ -1,0 +1,10 @@
+experiments/results/rec_*.json
+experiments/frames/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.fls
+*.fdb_latexmk
+paper/slugbot.pdf

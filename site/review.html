@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-review · Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold</title>
+<meta name="description" content="Six independent AI reviewer personas review the Slugbot perspective, plus a meta-review.">
+<style>
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --teal:#2f8f88; --teal-soft:#e3f1ef; --gold:#c99a1e; --gold-soft:#f6edd2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:56px 22px 40px}
+  header{text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:.35em 0 .3em;font-weight:600}
+  .tagline{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 auto 1.4em;max-width:640px;font-style:italic}
+  .authors{font-size:16px;line-height:1.9}
+  .authors .todo{color:#b4442f;background:#fbe9e4;border-radius:4px;padding:1px 6px;font-size:14px}
+  .authors .ai{color:var(--muted);font-size:15px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  figure{margin:36px 0}
+  figure img,video{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#1b1c20}
+  figure img.light{background:#fff}
+  figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5}
+  h2{font-size:26px;font-weight:600;margin:56px 0 14px;padding-top:6px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  p{margin:0 0 1em}
+  .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:block;transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .card{display:flex;flex-direction:column}
+  .card .go{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:var(--teal)}
+  .card.featured{border:1.5px solid var(--teal);background:linear-gradient(180deg,var(--teal-soft),var(--card) 70%);box-shadow:0 4px 14px rgba(47,143,136,.12)}
+  .card.featured .go{display:inline-block;align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:6px 14px;margin-top:14px}
+  .badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8a6a12;font-size:11px;letter-spacing:.06em;vertical-align:1px}
+  .card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .card h3{margin:.3em 0 .35em;font-size:19px;font-weight:600}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:640px){.two{grid-template-columns:1fr} main{padding-top:36px} .abstract{text-align:left;padding:18px}}
+  .nw{white-space:nowrap} .narrow{max-width:600px;margin-left:auto;margin-right:auto}
+  pre{background:#25272e;color:#e9e6de;border-radius:12px;padding:18px 20px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .copy{float:right;font-size:13px;border:1px solid #4a4d57;background:transparent;color:#e9e6de;border-radius:6px;padding:3px 10px;cursor:pointer}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--gold-soft);padding:1px 5px;border-radius:4px}
+  .note{background:var(--teal-soft);border-radius:14px;padding:18px 22px}
+  ul{padding-left:1.2em} li{margin:.3em 0}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  footer a,main a:not(.btn):not(.card){color:var(--teal)}
+  .yt{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;margin-top:10px;background:#000}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:12px;-webkit-overflow-scrolling:touch}
+  .slides img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:contain;scroll-snap-align:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+  .slidebar{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--muted)}
+  .slidebar button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+  .slidebar span{white-space:nowrap}
+  .slidebar a{margin-left:auto;white-space:nowrap;color:var(--teal);font-weight:600;text-decoration:none}
+
+  .rv-table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .rv-table td,.rv-table th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .rv-table th{color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+  .rec{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--teal-soft);color:#1f6b65}
+  .rec.reject{background:#fbe9e4;color:#9b3a26}.rec.major{background:var(--gold-soft);color:#7a5c10}.rec.meta{background:#ece6f3;color:#5b4380}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:28px 0 8px;scrollbar-width:thin;position:sticky;top:0;background:var(--bg);z-index:5}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;color:var(--ink)}
+  .tab b{color:var(--teal);margin-right:6px}
+  .tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)} .tab[aria-selected=true] b{color:var(--gold)}
+  .tab.meta b{color:#7a5c9e}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:22px}
+  .panel.meta{border-color:#c9b8dd}
+  .panel{scroll-margin-top:64px}
+  .panel h2{margin-top:0}
+  .panel h2::before{display:none}
+  .panel .aim{color:var(--muted);font-style:italic;margin-top:-6px}
+  .panel h3{font-size:20px;margin:28px 0 8px}
+  .panel h4{font-size:17px;margin:20px 0 6px}
+  .panel table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 16px;display:block;overflow-x:auto}
+  .panel th,.panel td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  .panel th{background:var(--bg)}
+  .panel pre{font-size:12.5px}
+  .panel blockquote{border-left:3px solid var(--gold);margin:10px 0;padding:2px 14px;color:var(--muted)}
+  .js .panel{display:none} .js .panel.on{display:block}
+  @media (max-width:640px){.panel{padding:16px 16px} .rv-table .role{display:none}}
+</style>
+</head>
+<body>
+<script>document.body.classList.add('js')</script>
+<main>
+<header>
+  <div class="kicker sans">Self-review · December 2, 2026</div>
+  <h1>Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold</h1>
+  <p class="tagline">Five independent reviewers and a meta-reviewer, none of whom remember building it.</p>
+  <div class="buttons sans">
+    <a class="btn" href="./">← Project page</a>
+    <a class="btn alt" href="reviews/SELF_REVIEW.md">Read as Markdown</a>
+    <a class="btn alt" href="slugbot-perspective.pdf">Paper (PDF)</a>
+  </div>
+</header>
+
+<h2>How this review was made</h2>
+<div class="note"><p style="margin:0">Each review was written by a separate instance of Claude Opus 5.5 started fresh, with no memory of building this project and no access to the conversation that produced it. Reviewers 1–5 worked independently and in parallel on a read-only snapshot of the whole repository at commit 8033e97 (paper, simulations, experiments, hardware, site), following a shared brief and a persona. The meta-reviewer read the repository and the five reviews afterwards. Reviews are published unedited. One caveat: the reviewers are the same model that did the implementation, so they may share its blind spots. Treat this as a rehearsal for human peer review, not a substitute.</p></div>
+
+<h2>Summary</h2>
+<table class="rv-table sans">
+<tr><th>#</th><th>Reviewer</th><th class="role">Role</th><th>Verdict</th><th>Conf.</th></tr>
+<tr><td>1</td><td><a href="#the-advisor" onclick="show(1);return true">The Advisor</a></td><td class="role">Lab PI</td><td><span class="rec major">Major revision</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+<tr><td>2</td><td><a href="#reviewer-2" onclick="show(2);return true">Reviewer 2</a></td><td class="role">Hostile expert</td><td><span class="rec reject">Reject</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+<tr><td>3</td><td><a href="#the-champion" onclick="show(3);return true">The Champion</a></td><td class="role">Ally reviewer</td><td><span class="rec ">Minor revision</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+<tr><td>4</td><td><a href="#the-builder" onclick="show(4);return true">The Builder</a></td><td class="role">Industry engineer</td><td><span class="rec major">Major revision</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+<tr><td>5</td><td><a href="#the-naturalist" onclick="show(5);return true">The Naturalist</a></td><td class="role">Subject-matter expert (Dictyostelium biologist)</td><td><span class="rec ">Minor revision</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+<tr><td>6</td><td><a href="#the-postdoc" onclick="show(6);return true">The Postdoc</a></td><td class="role">Meta-reviewer</td><td><span class="rec meta">Major revision</span></td><td style="white-space:nowrap">4 / 5</td></tr>
+</table>
+
+<div class="tabs sans" role="tablist">
+<button class="tab" role="tab" id="t1" aria-selected="false" onclick="show(1)"><b>1</b>The Advisor</button>
+<button class="tab" role="tab" id="t2" aria-selected="false" onclick="show(2)"><b>2</b>Reviewer 2</button>
+<button class="tab" role="tab" id="t3" aria-selected="false" onclick="show(3)"><b>3</b>The Champion</button>
+<button class="tab" role="tab" id="t4" aria-selected="false" onclick="show(4)"><b>4</b>The Builder</button>
+<button class="tab" role="tab" id="t5" aria-selected="false" onclick="show(5)"><b>5</b>The Naturalist</button>
+<button class="tab meta" role="tab" id="t6" aria-selected="false" onclick="show(6)"><b>6</b>The Postdoc</button>
+</div>
+<section class="panel" id="the-advisor" data-n="1" role="tabpanel"><h2>1. The Advisor <span style="font-size:16px;color:var(--muted);font-weight:400">· Lab PI</span></h2><p class="aim">Settles for nothing but the best; red-marks everything to build an exceptional researcher.</p><p class="sans" style="font-size:14px"><a href="reviews/01-advisor.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> The Advisor (robotics / multi-robot systems PI)  ·  <strong>Recommendation:</strong> Major revision  ·  <strong>Confidence:</strong> 4 / 5</p>
+<h2>Summary</h2>
+<p>The submission proposes a swarm of disk robots that sense each other through eight bumper sectors. It gives local rules (interior/edge, a contact target m(d) that depends on distance from the center of mass (COM), front settling and tail lag) under which a blob migrates as an elongated &quot;slug&quot;. These rules are extended to a staged <em>Dictyostelium</em>-like cycle: forage, click-driven aggregation, migration, an LED &quot;stalk&quot; and dispersal. In v3 the oracle COM is replaced by per-robot maps built from contact lists gossiped between touching robots. The repository includes three single-file browser sims, a seeded Node harness that runs the sims' own code, three sweeps behind the figures, a priced mecanum/Velostat hardware design and an agent brief. The evidence is a small number of seeded toy-physics runs, and the paper mostly presents them honestly as such. Below I list where it does not, where the paper and code disagree, and what is missing for this to become a paper I would put my name on.</p>
+<h2>Strengths</h2>
+<ul>
+<li><strong>The pipeline is genuinely reproducible.</strong> I re-ran rows from outside the repo using <code>experiments/harness.mjs</code> and got bit-identical results. Slug lag 0.95 / seed 11 gave speedFrac 0.1060 and L/W 1.9595, against JSON 0.10597 and 1.95954. Life cycle N=20 / seed 22 gave slug 27.5, grow 46.5, spore 52.5 and done 76.5 s, matching <code>cycle_vs_n.json</code> exactly. Keep this design, where the harness runs the sim's own <code>&lt;script&gt;</code>. It is the best decision in the repo.</li>
+<li><strong>The headline numbers in Sec. 4 trace to the JSON.</strong> L/W 1.11 → 1.99, speed 17% → 11%, head/tail about 2× at lag 0.95 (10.9 / 4.7), and the 84–100% slug fraction all check out. The refs checker passes (20 entries, 0 errors).</li>
+<li><strong>Some claims I checked hold up even though no script backs them.</strong> I scripted the &quot;about 9 contacts&quot; eccentricity: the mean hop eccentricity of a 50-robot v3 slug was 8.5, 8.7 and 8.7 over three seeds. For &quot;chains, not blobs&quot;, v1 averaged 3.73 contacts with COM pressing and 1.03 with COM cohesion off, which matches the claimed &quot;about four&quot; vs &quot;under two&quot;.</li>
+<li><strong>The &quot;Lessons&quot; subsection (Sec. 4.1)</strong> is the most valuable prose in the paper. Failure modes, written down with their fixes, are exactly what a successor needs.</li>
+<li><strong>The map section (Sec. 6.1)</strong> is clearly written. It gives the plain-language version first and then the math. The Gauss–Seidel / least-squares framing is correct for what <code>computeMap()</code> does.</li>
+<li><strong>Fidelity to the original sketches is good.</strong> The touch pixels, the conglomerate, the &quot;initialize common heading&quot; sketch (slide 4) and the COM &quot;magnetic pull&quot; all appear recognizably in the rules. The credit statement is consistent across the paper, README, CITATION.cff and site.</li>
+</ul>
+<h2>Weaknesses</h2>
+<ol>
+<li>
+<p><strong>[critical] The paper's only quantitative prediction prints without its relation symbol.</strong> <code>\gtrsim</code> (tex:200, 202) needs <code>amssymb</code>, which is not loaded. My recompile reports &quot;Undefined control sequence&quot; twice. In the shipped PDF, Eq. 7 reads &quot;f   h/(2T(1−p))&quot; and the text reads &quot;this gives f 1.25 Hz&quot;. A reader cannot parse the one falsifiable statement in the paper.</p>
+</li>
+<li>
+<p><strong>[major] The v3 &quot;no central planner&quot; claim leaks ground truth into per-robot decisions.</strong> Sec. 3 says robots sense only &quot;a noisy direction toward a scent&quot;. The code does more:</p>
+<ul>
+<li>The slug axis uses the true food position relative to the robot's COM estimate: <code>hx=env.f2.x-C.x</code> (v3:255). That is a range-and-bearing vector, not a direction.</li>
+<li>Aggregating clickers drive straight to the exact <code>env.f1</code> even when they joined by touch far outside smell range (v3:247).</li>
+<li>Growing robots steer to the exact <code>env.f2</code> (v3:261).</li>
+<li>Spore &quot;dead reckoning&quot; is perfect, because it uses true <code>u.x - u.sC</code> (v3:265).</li>
+<li>Stage-2/1 fallbacks read whether food exists anywhere in the world (<code>u.noF=env.f2?0:…</code>, v3:250).</li>
+<li>The join test uses the known total swarm size N (v3:248). The sim page admits this, but the paper (tex:194) does not.</li>
+</ul>
+<p>None of this breaks the idea, but each item is an unstated assumption, and together they inflate the robustness the paper reports.</p>
+</li>
+<li>
+<p><strong>[major] The &quot;every run completed&quot; result (Fig. 3, tex:131, 136) is close to unfalsifiable.</strong> <code>done</code> only requires that every robot is foraging or in cycle ≥ 2 (<code>run_sweeps.mjs:104</code>). Spore ends unconditionally after 30 s (v3:270), and never-joined stragglers count as done. Growth is a fixed 6 s timer, so the &quot;Grow&quot; bars are constant by construction. You also ran 2 seeds per size. I added 4 more seeds at N=35, and all completed. I also ran a stressed case (60% loss, 3°/√s drift, 2 Hz), and both seeds completed, but in one of them only 24 of 35 robots ever reached Grow. That is the metric you should report: the fraction that went through grow together at the correct food, and whether the slug fragmented.</p>
+</li>
+<li>
+<p><strong>[major] The cause given for migration time is confounded.</strong> &quot;Migration … grows with swarm size, because larger slugs move more slowly&quot; (tex:131). But in v3 the arena area scales as <code>P.n*90</code> (v3:157), and <code>spawnFood2</code> places the second food more than 0.45·min(AW,AH) away. So migration distance grows like √N. Report migration <em>speed</em>, or fix the distance.</p>
+</li>
+<li>
+<p><strong>[major] The fragility claim has no source.</strong> &quot;In end-to-end runs with heavy loss and drift … the 'arrived at food' rumor reached few robots&quot; (tex:206) has no script, no parameters and no counts. <code>hardware/DESIGN.md:145</code> makes the same claim with numbers that appear nowhere in the results: &quot;COM error grew to 4–5 robot-widths&quot; at &quot;50% loss, 1 Hz and fast drift&quot;. The worst COM error in <code>maps_vs_comms.json</code> is 3.35 r, which is about 1.7 widths. My stressed runs did not reproduce the failure. Either script it or delete it.</p>
+</li>
+<li>
+<p><strong>[major] The headline slug result does not transfer to the robot you propose to build.</strong></p>
+<ul>
+<li>Sec. 4 uses v1, which has unicycle motion, an oracle COM and a scent at infinity (<code>S={x:3000}</code>). None of this is stated in Sec. 4.</li>
+<li>The hardware is holonomic, and the first build has 10 robots. The sweep used 60.</li>
+<li>Sec. 4's teardrop is at lag 0.95, but the v1 slider caps lag at 0.9 (v1:102), so a reader cannot reproduce the headline shape in the UI.</li>
+<li>I measured the holonomic v3 slug (preformed, 50 robots, defaults): L/W 1.76 and 1.63, speed 0.14 of wheel speed. That is encouraging, and it belongs in the paper.</li>
+</ul>
+</li>
+<li>
+<p><strong>[major] The simulated sense of touch is really proximity sensing at the wrong scale.</strong></p>
+<ul>
+<li>A &quot;contact&quot; registers whenever a neighbor is within <code>skin = 0.35 r</code> (v1/v3 <code>reach=2R+P.skin</code>). At r = 100 mm that is 35 mm. DESIGN.md:28 specifies 5–10 mm of foam, so the sim feels 3.5–7× farther than the hardware can.</li>
+<li>The map assumes every link is exactly ℓ = 2.05 r (tex:175, v3:154), but links register out to 2.35 r. That is a systematic scale error, and it is missing from your &quot;Where the errors come from&quot; paragraph.</li>
+<li>It probably explains part of the ≈0.65 r COM-error floor, which persists at zero drift and zero loss.</li>
+</ul>
+</li>
+<li>
+<p><strong>[major] The controller is never written down.</strong> The paper gives m(d) and then says &quot;each missing contact adds inward pull, and a leash grows past the plateau&quot; (tex:98). The actual law is the tangent/scent blend τ, gain <code>kin = coh + kdef·(m−n) + leash·stretch</code> and the lag scaling. A robotics reader cannot reimplement it from the paper. The appendix table also omits <code>leash</code>, <code>kdef</code>, <code>coh</code>, <code>front</code>, <code>brake</code> and <code>skin</code>, the last of which is physically the most consequential. Sec. 5 says the join threshold is 70%, but v2 uses 75.</p>
+</li>
+<li>
+<p><strong>[major] The work is framed as touch-only, but it uses more senses, and it does not engage the literature it actually competes with.</strong> v3 uses sound, a compass, a scent sensor and, per the hardware recommendation, a radio gated by contact. &quot;Touch-only&quot; in the title oversells this.</p>
+<ul>
+<li>Related work omits the closest neighbors to Sec. 6. These are distributed network localization (e.g., Aspnes et al., &quot;A theory of network localization&quot;, IEEE TMC 2006), bearing-based localization (Zhao &amp; Zelazo, IEEE TAC, around 2016; please verify) and cue-based swarm aggregation (BEECLUST, Schmickl et al.).</li>
+<li>The Cricket citation (tex:79) describes radio+sound ranging, which this work never uses.</li>
+<li>Kilobot gradient/edge-following localization is directly comparable to your map building, but it is cited only for scale.</li>
+</ul>
+</li>
+<li>
+<p><strong>[minor] The communication-cost claims are optimistic.</strong> Every robot sends every entry it holds to every touching neighbor at f Hz. At N=50 that is about 1 KB per neighbor per tick, or roughly 20 KB/s per robot. That rules out IR per sector without delta sync and makes &quot;scaling to hundreds&quot; a bandwidth question, not just a map question.</p>
+</li>
+<li>
+<p><strong>[minor] Several statements are unmeasured.</strong></p>
+<ul>
+<li>&quot;Four sweeps … remove most of the disagreement&quot; (tex:188) has no residual vs K reported.</li>
+<li>Error bars are population s.d. over n = 3 (<code>plot.py:40</code>).</li>
+<li><code>complete = min(1, know/truth)</code> (<code>run_sweeps.mjs:73</code>) clips over-inclusion of stale robots. Fig. 4 itself shows 39 robots in a map against 37 true.</li>
+<li>Eq. 7 ignores the 1 s republish interval and the loss retries, whose per-hop expectation is about (1+p)/(2f(1−p)).</li>
+<li>The sweep has no points between 0.5 and 2 Hz, so &quot;consistent with&quot; is untested.</li>
+</ul>
+</li>
+<li>
+<p><strong>[minor] The hardware document has errors.</strong></p>
+<ul>
+<li>&quot;Top speed … about 5× the sim's slug speed&quot; (DESIGN:15) is wrong. 0.75 m/s is about 5× the sim's <em>wheel</em> speed (1.6 r/s = 0.16 m/s), and about 30–45× its slug speed.</li>
+<li>The IMU SCL is on GPIO 48 (DESIGN:88), while the note at DESIGN:93 says to keep the IMU off GPIO 48 (the RGB LED on some DevKitC-1 revisions).</li>
+<li>The mux is powered from the 5 V buck (DESIGN:61) but from 3V3 (DESIGN:94).</li>
+<li>The decentralized pin plan drops encoders to channel A only (DESIGN:141), which breaks the &quot;encoder position hold&quot; mitigation in the risks table (DESIGN:151).</li>
+<li>The power budget applies buck efficiency to motors that run from the raw pack.</li>
+</ul>
+</li>
+<li>
+<p><strong>[minor] There are figure defects.</strong></p>
+<ul>
+<li>The Fig. 2 y-label is clipped (&quot;…wheel speed&quot; is cut off).</li>
+<li>The Fig. 1 panels are tiny inside large whitespace, with no legend or scale. The &quot;Slug&quot; panel does not read as a teardrop, and the &quot;Spore&quot; panel is a ring, an artifact of a fixed <code>spread</code> radius.</li>
+<li>Fig. 3 repeats &quot;N = 20&quot; with no seed label.</li>
+<li>The Fig. 4 caption says &quot;during migration&quot;, but <code>record.mjs</code> takes the first frame with more than 60% of robots in slug and picks the robot with the <em>largest</em> map. That is the onset of migration and a favorable pick. <code>record.mjs:53–54</code> is dead code.</li>
+</ul>
+</li>
+<li>
+<p><strong>[minor] The harness ties results to a viewport.</strong> Arena aspect comes from <code>fig.clientWidth/clientHeight</code> (v3:157), which the harness stubs to 900×560. A browser run at another window size is a different experiment.</p>
+</li>
+</ol>
+<h2>Requests for the next version</h2>
+<ol>
+<li>Load <code>amssymb</code>, rebuild the PDF, and add a check to CI that fails on LaTeX errors. (W1)</li>
+<li>Add a sensing contract to Sec. 3, as a table of what each robot may read, and make the v3 code obey it. Give food a noisy bearing only, give odometry drift, and state the known-N assumption. Then re-run Figs. 3 and 5. (W2, W14)</li>
+<li>Replace &quot;completed&quot; with outcome metrics: fraction that grew together, arrival at the correct food, slug fragments, and stragglers. Use at least 10 seeds per cell and include a stress grid. Script the rumor-fragility claim or remove it, and fix DESIGN.md:145 to match the results. (W3, W5)</li>
+<li>Normalize migration distance or report migration speed vs N. (W4)</li>
+<li>Redo Fig. 2 on holonomic v3 at the first-build size (N = 10) and at N = 50. State the oracle in Sec. 4, and raise the v1 lag slider to 0.95. (W6)</li>
+<li>Set <code>skin</code> from the hardware, about 0.05–0.1 r. Make ℓ consistent with the contact range or estimate it from force, and add link-length error to the error analysis. (W7)</li>
+<li>Write the full per-robot control law as equations and complete the parameter table. (W8)</li>
+<li>Retitle or reframe as &quot;touch-first&quot;. Add an ablation table showing which stage needs which non-touch channel. Add the localization and aggregation literature, and drop or justify the Cricket citation. (W9)</li>
+<li>Test Eq. 7 directly. Sweep f finely from 0.5 to 2 Hz, and vary T and N (which changes h) to check that the threshold scales as h/T. Report bytes per second per robot. (W10, W11)</li>
+<li>Fix the DESIGN.md errata and the figure defects, and choose the Fig. 4 snapshot by a stated rule, such as the median robot at mid-migration. (W12, W13)</li>
+</ol>
+<h2>Questions for the authors</h2>
+<ol>
+<li>Which outcome would falsify the claim that touch maps suffice? State it before you run the next sweep.</li>
+<li>Why build full link-state maps (O(N) memory and bandwidth) rather than a hop-count gradient toward the blob boundary, which also gives an inward direction at O(1) cost? You need that baseline to justify the design.</li>
+<li>In Fig. 5, is the COM-error floor of about 0.65 r at zero loss and zero drift dominated by quantization or by the ℓ mismatch? A run with <code>skin</code> set to 0.05 would tell you.</li>
+<li>With 10 physical robots, which of the behaviors in Secs. 4 and 5 do you actually expect to see?</li>
+<li>The introduction promises &quot;we discuss it at the end&quot; (tex:57). Where is that discussion?</li>
+</ol>
+<h2>Red pen</h2>
+<ul>
+<li><strong>Title.</strong> &quot;Touch-Only&quot; is not true of v3. Use &quot;Touch-First&quot;, or defend the term in Sec. 3.</li>
+<li><strong>Abstract, &quot;a $118-per-robot hardware design&quot;.</strong> That is the camera-oracle build. The decentralized robot the paper is about costs about $158. Quote that figure, or both.</li>
+<li><strong>Abstract, &quot;maps stay complete until messages become rarer than about one per second&quot;.</strong> At 1 Hz maps are 96% complete; at 0.5 Hz they are 61%. Say &quot;between 0.5 and 1 Hz (coarse sweep)&quot;.</li>
+<li><strong>tex:57, &quot;produced in one afternoon … we discuss it at the end&quot;.</strong> The conclusion never discusses it. Either write the promised paragraph on how early ideas should be shared, or cut the promise. The afternoon detail belongs in the AI note, not in the motivation of a science paper.</li>
+<li><strong>tex:79, &quot;Pairing a radio packet with a sound … comes from Cricket&quot;.</strong> Nothing in the work does this. Delete it, or say it is a future option for acoustic ranging.</li>
+<li><strong>tex:83, &quot;reports a force in [0,1]&quot;.</strong> The code clips at 1.5 (<code>Math.min(1.5,…)</code>). Fix one or the other.</li>
+<li><strong>tex:85–102.</strong> Give the controller as equations, not adjectives (W8). Add &quot;Sec. 4 uses an oracle COM&quot; here.</li>
+<li><strong>tex:107, &quot;migrates toward a scent&quot;.</strong> Say &quot;a point scent at effectively infinite distance (oracle COM, unicycle model)&quot;.</li>
+<li><strong>tex:112, &quot;mean ± s.d.&quot;.</strong> Say &quot;population s.d., n = 3&quot;, or better, plot the individual seeds.</li>
+<li><strong>tex:129, &quot;(70%)&quot;.</strong> v2 uses 75%. Make them agree.</li>
+<li><strong>tex:131, &quot;every run we tried&quot;.</strong> Say &quot;8 of 8 runs (2 seeds × 4 sizes)&quot;, and then define what &quot;complete&quot; means.</li>
+<li><strong>tex:131, &quot;because larger slugs move more slowly&quot;.</strong> This is confounded with arena size (W4).</li>
+<li><strong>tex:145, &quot;robots hold a fixed compass heading&quot;.</strong> Listeners rotate in stage 0. What the map needs is a known heading, not a fixed one.</li>
+<li><strong>tex:153, &quot;during migration&quot;.</strong> The snapshot is at slug onset, and the robot was picked for having the largest map. Say so.</li>
+<li><strong>tex:188, &quot;remove most of the disagreement&quot;.</strong> Measure residual vs K or soften the claim.</li>
+<li><strong>tex:194, &quot;⌈thr·N⌉&quot;.</strong> Add &quot;N, the swarm size, is known a priori&quot;. This is a global assumption.</li>
+<li><strong>tex:198, &quot;Three sources dominate&quot;.</strong> There are four. Add link-length error (ℓ vs the contact range).</li>
+<li><strong>tex:200.</strong> Add <code>amssymb</code>. Include the republish period in the estimate.</li>
+<li><strong>tex:202, &quot;is consistent with&quot;.</strong> Your sweep cannot distinguish 0.6 Hz from 1.9 Hz. Say &quot;does not contradict&quot; until you test it.</li>
+<li><strong>tex:206, &quot;slugs still moved, but…&quot;.</strong> Cite a script and numbers, or delete it.</li>
+<li><strong>tex:218, &quot;about 1.5 hours&quot;.</strong> Fine as order of magnitude. Add &quot;estimate; untested&quot;.</li>
+<li><strong>tex:260–276 (table).</strong> Add <code>leash</code> (0.4), <code>kdef</code>, <code>coh</code>, <code>front</code>, <code>brake</code> and <code>skin</code>, with physical units at r = 100 mm.</li>
+<li><strong>Fig. 1.</strong> Crop the whitespace, add a mode legend and a 1 m scale bar, and pick a slug frame that actually shows the teardrop.</li>
+<li><strong>Fig. 2.</strong> The left y-label is clipped. Add a third panel for head/tail width ratio, because the &quot;teardrop&quot; claim rests on it and L/W alone cannot distinguish a teardrop from a finger.</li>
+<li><strong>Fig. 3.</strong> Label the seeds, mark that Grow is a fixed timer, and add a column for the fraction that grew together.</li>
+<li><strong>Fig. 5.</strong> Add the 0.7, 1.4 and 1.7 Hz points. Show &quot;map over-inclusion&quot; separately instead of clipping it at 100%.</li>
+<li><strong>Code.</strong> The one-line, minified style of <code>step()</code> is unreviewable and will not port to the C++ core you propose. Split sensing, policy and physics into named functions, and make the policy function's arguments the robot's observation vector. That gives you the sensing contract (Request 2) for free.</li>
+</ul>
+<h2>What would make me proud</h2>
+<p>The version I would sign is the same idea, made honest and sharp. It has a one-table sensing contract, enforced in code, so that &quot;decentralized&quot; means exactly what it says. It states the control law as equations, and every parameter has a physical value at a 100 mm robot. It runs one holonomic sim with skin and pushability calibrated from a bench test on one real robot. Its results are outcome metrics with 10+ seeds, not timelines that cannot fail. It tests Eq. 7 directly by varying T and N, so the perspective contains a verified scaling law and not a back-of-envelope estimate. And it reports an ablation saying which stages of the cycle touch alone can carry, and which need sound, compass or scent. Add one bold step toward the biology: let listeners relay clicks after a refractory period, and show whether aggregation <em>streams</em> emerge. Or give front and rear robots different fates (prestalk and prespore) so the &quot;stalk&quot; is a behavior rather than an LED timer. Then you have a perspective that hands off a real, testable question and not just a demo. The machinery to do all of this is already in the repo, and that is the strongest argument that you can.</p>
+<h2>Scores</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score (1–5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soundness (claims match evidence)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Significance / potential</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Clarity</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Reproducibility &amp; hand-off</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Fidelity to the inspiration</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Practicality / buildability</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="panel" id="reviewer-2" data-n="2" role="tabpanel"><h2>2. Reviewer 2 <span style="font-size:16px;color:var(--muted);font-weight:400">· Hostile expert</span></h2><p class="aim">Brilliant, nitpicking and negative; argues for rejection, but only with true, evidenced points.</p><p class="sans" style="font-size:14px"><a href="reviews/02-reviewer-two.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> Reviewer 2  ·  <strong>Recommendation:</strong> Reject  ·  <strong>Confidence:</strong> 4 / 5</p>
+<h2>Summary</h2>
+<p>The submission proposes hand-tuned local rules for disk robots with eight bumper sectors: interior robots brake, edge robots circulate, and the contact target depends on distance from the centre of mass (COM). Under these rules a simulated blob drifts toward a scent in a teardrop shape. It then scripts a five-stage &quot;life cycle&quot; (forage, aggregate by clicking, migrate, an LED &quot;stalk&quot;, disperse). It also claims to remove central control: each robot floods contact lists to the robots it touches and solves for a private map. The evidence is three browser simulations with toy geometric physics, sweeps over 2–3 seeds, and a $118 hardware design that has not been built or bench-tested. The authors call it a perspective. Read as one, the core question is whether the idea is new, faithful to its biology, and supported well enough to hand off. I do not think it is any of these.</p>
+<h2>Strengths</h2>
+<ul>
+<li>The numbers trace to code, and the runs are deterministic. I re-ran the v3 life cycle at n = 50, seeds 11 and 22 (<code>/tmp/scratch-reviewer2/probe.mjs</code>), and reproduced <code>cycle_vs_n.json</code> exactly (slug 48/53 s, grow 189/185 s, done 284/221.5 s).</li>
+<li>The &quot;about 9 contacts&quot; figure in Sec. 6.1, which HOW_TO_REVIEW flags as unscripted, holds up. I measured mean hop eccentricity of 8.5, 8.7 and 8.7 in a 50-robot slug (seeds 11/22/33, <code>hops.mjs</code>).</li>
+<li>The BOM arithmetic is correct: core rows sum to $118.31, and ten robots plus shared gear come to $1,298.</li>
+<li>The limitations section is candid about toy physics. I give credit for that, but naming a weakness does not make it go away.</li>
+</ul>
+<h2>Weaknesses</h2>
+<ol>
+<li>
+<p><strong>[critical] The &quot;decentralized&quot; v3 reads global state in several per-robot decisions that the paper never discloses.</strong> HOW_TO_REVIEW §D says the only admitted environment inputs are &quot;a noisy scent direction and an at-food contact.&quot; <code>sims/v3-decentralized.html</code> goes well beyond that:</p>
+<ul>
+<li>l.245: every clicking robot checks whether <code>env.f1</code> exists anywhere in the arena and reverts to foraging 5 s after it vanishes. Food 1 is deleted globally the moment the <em>first</em> robot anywhere turns slug (l.168). This is an instantaneous broadcast.</li>
+<li>l.247: a clicking robot drives toward the <strong>exact</strong> food-1 position from any range, with no smell-range check.</li>
+<li>l.250–252: slug robots read the global existence of <code>env.f2</code>.</li>
+<li>l.255: the slug's heading vector is <code>env.f2 − C</code>, the noise-free direction from the estimated COM to the true food position. Computing it needs the food's range as well as its bearing, which is more than the &quot;noisy scent direction&quot; (<code>gx</code>, l.254) the paper admits.</li>
+<li>l.193 and l.268: wall avoidance compares each robot's <strong>absolute arena coordinates</strong> with the arena bounds.</li>
+<li>l.265: spore &quot;dead reckoning&quot; uses true <code>u.x, u.y</code>. The odometry is perfect, even though the robot is shoved by neighbours and receives positional noise at l.273, none of which any encoder would see.</li>
+<li>l.221 and l.181: entry age is <code>t − e.born</code> with a single global clock <code>t</code>. Expiry therefore assumes perfectly synchronized clocks across the swarm.</li>
+<li>l.248 with l.211: the join threshold is <code>ceil(thr·N)</code> with <code>N = U.length</code>, the true current population. The paper states the threshold (Eq. 7, l.194) but never says robots must be told N. The sim note (l.93) concedes it.</li>
+</ul>
+<p>Some of these could be fixed. Together they mean the headline claim, &quot;remove the last central component&quot; (abstract l.48; Sec. 6), is not established by the code that produced the figures.</p>
+</li>
+<li>
+<p><strong>[critical] The slug results in Fig. 2 come from the centralized simulator.</strong> <code>run_sweeps.mjs</code> <code>slugSweep</code> loads <code>v1-touch-slug.html</code>. In v1, <code>step()</code> calls <code>com()</code> over all robots that have not broken away, every tick (v1 l.135, l.140). The paper's central behavioural result (teardrop, L/W 1.99, 11–17 % speed) is therefore an oracle result. Nowhere does the paper measure slug shape or speed under robots' own maps. Fig. 5 measures map error inside a slug driven by the maps, but not the slug itself. v1 also uses unicycle motion while v3 is holonomic (HOW_TO_REVIEW §3), so the two cannot even be compared directly. The &quot;runaway breakaway&quot; fix in Sec. 4.1 (&quot;measure the COM over robots that have not broken away&quot;) is likewise global knowledge in v1.</p>
+</li>
+<li>
+<p><strong>[critical] The life-cycle &quot;success&quot; metric hides failure.</strong> Fig. 3 says &quot;every decentralized run completed.&quot; The criterion (<code>run_sweeps.mjs</code> <code>cycleSweep</code>) is only that every robot eventually reaches cycle ≥ 2 or is in stage 0. It never checks whether the slug actually reached the food. I logged the true COM–food distance when the first robot entered &quot;grow&quot; (arrival threshold <code>arrive</code> = 4 r):</p>
+<table>
+<thead>
+<tr>
+<th>Condition (n = 50)</th>
+<th>True COM–food distance at &quot;arrival&quot;</th>
+<th>Map completeness</th>
+<th>Paper's metric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle</td>
+<td>4.0, 4.0 r</td>
+<td>—</td>
+<td>completed</td>
+</tr>
+<tr>
+<td>Default decentralized</td>
+<td>8.6, 7.1 r</td>
+<td>—</td>
+<td>completed</td>
+</tr>
+<tr>
+<td>0.5 Hz messaging</td>
+<td>12.6, 14.6 r</td>
+<td>0.67–0.68</td>
+<td>completed, <em>sooner</em> than default</td>
+</tr>
+<tr>
+<td>5 deg/√s drift</td>
+<td>13.8, 13.8 r</td>
+<td>1.00</td>
+<td>completed (COM error 2.5–2.7 r)</td>
+</tr>
+<tr>
+<td>1 Hz, 60 % loss, 3 deg/√s</td>
+<td>15.5, 17.4 r</td>
+<td>—</td>
+<td>completed (only 24–44 % ever simultaneously in &quot;grow&quot;)</td>
+</tr>
+</tbody>
+</table>
+<p>So the decentralized swarm &quot;arrives&quot; about twice as far from the food as the oracle under default settings, and three to four times as far when communication degrades. Every one of these runs would still have been plotted as a success. The 0.5 Hz runs finishing <em>faster</em> than the default shows the metric rewards breakage.</p>
+</li>
+<li>
+<p><strong>[major] &quot;Touch-only&quot; is not true.</strong> The conclusion (l.243) says &quot;a swarm that senses only by touch.&quot; The robots also hear an acoustic broadcast whose range grows with the number of clickers (l.238, an idealized intensity-weighted vector sum with no occlusion or reverberation). They also use a magnetometer/IMU compass, a long-range scent sensor, and prior knowledge of N. The recommended &quot;touch-only&quot; channel (DESIGN.md l.133–137) is ESP-NOW <strong>radio</strong> that accepts a packet only when a contact coincides. That is a radio swarm with a contact filter, and the pairing protocol that would make it touch-only is left unspecified.</p>
+</li>
+<li>
+<p><strong>[major] Novelty is thin, and the related work omits the closest precedents.</strong> Sec. 2 explicitly declines to survey. Every component has well-known prior art:</p>
+<ul>
+<li>Edge-following around a packed group of robots using only neighbour sensing is the core motion primitive of Rubenstein et al. 2014. The paper cites that work only for &quot;shapes from local communication.&quot; That work also localizes each robot from its neighbours.</li>
+<li>Estimating positions from noisy relative-vector measurements on a graph, with a fixed frame and Jacobi or Gauss–Seidel relaxation, is a studied problem (e.g. Barooah &amp; Hespanha, &quot;Estimation on graphs from relative measurements,&quot; IEEE Control Systems Magazine, 2007). Bearing-based network localization is another line of work. The paper cites graph SLAM instead and says it derived the step &quot;from first principles&quot; (l.188).</li>
+<li>Slime-mold-inspired decentralized robots that move toward a goal predate this paper, from Ishiguro's group: Slimebot (cited only as &quot;changing shape&quot;) and the <em>Physarum</em>-inspired soft robot of Umedachi et al. (Biol. Cybernetics, 2010, to my recollection).</li>
+<li>Contact-based aggregation and physically connected collectives are uncited: Gauci et al., &quot;Self-organized aggregation without computation,&quot; IJRR 2014; the Swarm-bot / s-bot line (Mondada, Dorigo et al.); and Mathews et al., &quot;Mergeable nervous systems for robots,&quot; Nat. Commun. 2017.</li>
+</ul>
+<p>Without these comparisons, a reader cannot tell what is new beyond combining existing pieces.</p>
+</li>
+<li>
+<p><strong>[major] Fidelity to <em>Dictyostelium</em> is weak where it matters.</strong> The introduction says aggregation happens &quot;when food runs out&quot; (l.55). The simulation does the opposite: aggregation is triggered by food <em>appearing</em> (v3 l.227, l.236). In the organism, the slug tip acts as an organizer that relays cAMP waves, interior cells actively move, and the stalk forms through prestalk cell differentiation and death. Here the interior brakes, there is no tip organizer, and the fruiting body, the most distinctive stage, is an LED colour fade (l.129). The slug migrates to &quot;a second food&quot; rather than toward light or heat to a fruiting site. What remains is the vocabulary of the life cycle without its mechanisms.</p>
+</li>
+<li>
+<p><strong>[major] Statistics are inadequate for the claims made.</strong> Most results use 3 seeds, and the life-cycle results use 2 seeds per size. &quot;Every run we tried completed&quot; (l.131) rests on eight runs. &quot;Grows with swarm size&quot; rests on two points per size. The n = 50 and n = 80 completion times overlap (221–284 s vs 246–304 s). Error bars use the population s.d. (divide by n, <code>plot.py</code> l.40; <code>harness.mjs</code> <code>std</code>). With n = 2–3 this understates the spread by 22–41 %. No oracle-vs-decentralized comparison is plotted, and no sweep goes above n = 80. At n = 120 (the slider maximum), my 600 s runs did not finish within a 200 s wall-clock budget. The O(N²) all-entries gossip and per-robot map solve become a practical limit long before the &quot;hundreds&quot; the paper invokes.</p>
+</li>
+<li>
+<p><strong>[major] The collective does nothing useful.</strong> The slug moves at 11–17 % of a single robot's wheel speed (<code>slug_vs_lag.json</code>). Any lone robot following the same scent gets there 6–9 times faster. No task is shown where the collective outperforms its members: not transport, not coverage, not robustness. The application list (l.238) is speculative.</p>
+</li>
+<li>
+<p><strong>[major] Paper and code disagree in several places, and some claims are untraced.</strong></p>
+<ul>
+<li>Front settling needs <code>u.n ≥ max(settle, m)</code> (v3 l.204), not &quot;at least three&quot; (l.100).</li>
+<li>The staleness bound (Eq. 8) ignores the up-to-1 s republish age (l.220). It predicts collapse at 1.25 Hz, yet maps are 94–97 % complete at 1 Hz. Calling this &quot;consistent&quot; (l.202) is generous; the real transition lies somewhere in the unsampled interval between 0.5 and 1 Hz.</li>
+<li>&quot;COM error triples&quot; below 1 Hz (l.206): the measured rise is 0.69 → 3.22 r, about 4.7×.</li>
+<li>&quot;Completeness&quot; is <code>min(1, know/truth)</code>, where <code>know</code> is the map size. It counts stale ghosts and caps at 1, so it cannot register false members (drift 5 gives completeness 1.00 alongside a COM error of 2.6 r).</li>
+<li>DESIGN.md l.145 says COM error reaches &quot;4–5 robot-widths&quot; at 50 % loss, 1 Hz and fast drift. No script produces this. My nearest configuration gave 3.6 r (about 1.8 widths).</li>
+</ul>
+</li>
+<li>
+<p><strong>[major] The hardware is unbuilt, and parts of it contradict the simulation.</strong></p>
+<ul>
+<li>The sim's sensing margin <code>skin</code> = 0.35 r is 35 mm at r = 100 mm. The specified foam is 5–10 mm (DESIGN.md l.28 calls it &quot;the sim's compliant skin margin&quot;). Contacts are counted at 3.5–7 times the gap the hardware can feel, which inflates contact counts and gossip connectivity.</li>
+<li>Mecanum rollers make a braked robot easy to push sideways (DESIGN.md l.17), yet the &quot;interior holds still&quot; rule depends on <code>brake</code> = 0.25.</li>
+<li>Pin conflict: IMU SCL is assigned to GPIO 48 (l.88), and the note two lines later says the onboard RGB LED may be on GPIO 48 and to keep the IMU off it (l.93).</li>
+<li>The DESIGN.md gossip message for 100 robots is about 2 KB (l.127), but the stated ESP-NOW packet is 250 bytes (l.37). Every exchange therefore needs several packets per neighbour at 5 Hz.</li>
+<li>&quot;Top speed ≈ 5× the sim's slug speed&quot; (l.15) is wrong. 0.75 m/s is about 5× the sim's <em>wheel</em> speed (160 mm/s) and about 40× the slug speed (about 18 mm/s).</li>
+<li>The power budget assumes light-load motors, while the core behaviour is pushing against neighbours.</li>
+</ul>
+</li>
+<li>
+<p><strong>[minor]</strong> The paper says the work was produced &quot;in one afternoon&quot; (l.57). Offered as a virtue, this undercuts confidence in how carefully the rules and parameters were explored. The 34 hand-set parameters in <code>P</code> (v3 l.101–102) have no sensitivity analysis beyond the three communication axes and tail lag.</p>
+</li>
+</ol>
+<h2>Requests for the next version</h2>
+<ol>
+<li>Remove every global read listed in W1, or gate each behind the oracle toggle. Rerun all v3 figures and report which ones survive. (W1)</li>
+<li>Measure slug shape and speed in v3 under own-map control, next to the oracle, with the same metrics as Fig. 2. (W2)</li>
+<li>Redefine life-cycle success to require that the true COM be within <code>arrive</code> of food 2 when growth begins, and that a stated fraction of the swarm grow together. Report this alongside the oracle. (W3)</li>
+<li>Rename or rescope &quot;touch-only,&quot; and specify and simulate the contact-pairing channel, including false pairings. (W4, W10)</li>
+<li>Add a related-work comparison against Rubenstein 2014 edge-following and localization, graph-based relative localization, Ishiguro-group slime-mold robots, and contact-based aggregation. State the delta precisely. (W5)</li>
+<li>Use at least 10–20 seeds, report sample s.d. or confidence intervals, and scale n to at least 200. (W7)</li>
+<li>Show one task where the collective beats a lone robot. (W8)</li>
+<li>Fix the mismatches in W9 and W10, script the DESIGN.md claim, and make <code>skin</code> match the foam thickness. (W9, W10)</li>
+</ol>
+<h2>Questions for the authors</h2>
+<ol>
+<li>With <code>env.f1</code> deletion, the food-existence checks and absolute wall avoidance removed, does aggregation still converge?</li>
+<li>Why is the life cycle triggered by food appearing, when the organism aggregates under starvation?</li>
+<li>What happens if 20 % of robots fail mid-cycle, given that <code>thrN</code> is computed from the true live N?</li>
+<li>How is the entry age computed on hardware without a shared clock?</li>
+<li>Which mecanum pushability did you assume, and what happens to &quot;interior holds still&quot; at <code>brake</code> = 0.8?</li>
+</ol>
+<h2>Why this should not be accepted</h2>
+<ol>
+<li><strong>The decentralization claim is not supported by the code that produced the figures</strong> (W1). At least eight global reads drive per-robot decisions, including instantaneous food deletion that every clicking robot observes, exact food coordinates, absolute arena position, perfect odometry, a global clock and the true population size.</li>
+<li><strong>The flagship slug result is centralized</strong> (W2). Fig. 2 is v1, with a global COM every tick.</li>
+<li><strong>&quot;Every run completed&quot; is an artefact of the metric</strong> (W3). Under default settings the decentralized slug declares arrival 7–9 r from the food, compared with 4 r for the oracle, and 13–17 r when communication degrades. All of these count as successes, and broken communication finishes faster.</li>
+<li><strong>The title's &quot;touch-only&quot; claim is false</strong> (W4). The robots hear, smell, use a compass and know N, and the recommended channel is radio.</li>
+<li><strong>Novelty is unestablished</strong> (W5). Edge-following around a robot aggregate, relative-vector graph localization and slime-mold-inspired decentralized robots all exist. The paper sidesteps the comparison by declining to survey.</li>
+<li><strong>The biology is reproduced in name only</strong> (W6), with an inverted trigger and an LED in place of the fruiting body.</li>
+<li><strong>Statistics are thin</strong> (W7). The claims rest on 2–3 seeds and stop at n ≤ 80.</li>
+<li><strong>There is no functional payoff</strong> (W8). The swarm is 6–9 times slower than one of its own robots.</li>
+<li><strong>The hardware is a parts list, not a validated design</strong> (W10). It contains a pin conflict, a sensing margin that does not match the sim, and a drive train that undermines its own key rule.</li>
+</ol>
+<p>A perspective may be preliminary. It may not describe its own code inaccurately, and items 1–3 do.</p>
+<h2>What it would take to change my mind</h2>
+<ul>
+<li>A v3 with every per-robot decision provably restricted to local sensing, enforced by a test that runs robot logic against a per-robot view object, and the full cycle still succeeding under an arrival-at-food criterion measured against ground truth.</li>
+<li>The Fig. 2 slug metrics reproduced under own-map control, within stated tolerance of the oracle, at n from 20 to at least 200, with at least 10 seeds and confidence intervals.</li>
+<li>A precise novelty statement against Rubenstein 2014, graph-based relative localization and the Ishiguro-group slime-mold robots, showing a capability none of them has.</li>
+<li>At least a bench measurement of contact detection and mecanum pushability on one or two real robots, with the sim's <code>skin</code> and <code>brake</code> parameters set from it.</li>
+<li>One task where the collective measurably beats a single robot.</li>
+</ul>
+<h2>Scores</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score (1–5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soundness (claims match evidence)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Significance / potential</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Clarity</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Reproducibility &amp; hand-off</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Fidelity to the inspiration</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Practicality / buildability</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><em>Commands run:</em> <code>node /tmp/scratch-reviewer2/probe.mjs &lt;n&gt; &lt;mhz&gt; &lt;loss&gt; &lt;drift&gt; &lt;oracle&gt; &lt;seed&gt; 600</code> for the configurations in W3 (n = 120 timed out); <code>node /tmp/scratch-reviewer2/hops.mjs</code>; <code>python3 paper/tools/check_refs.py</code> (20 entries, 0 errors); BOM summed by hand. External citations in W5 are from memory and unverified here (network off). I am confident of Rubenstein 2014, Gauci 2014, Mathews 2017 and Barooah &amp; Hespanha 2007, and less certain of the exact venue for Umedachi et al.</p>
+</section>
+<section class="panel" id="the-champion" data-n="3" role="tabpanel"><h2>3. The Champion <span style="font-size:16px;color:var(--muted);font-weight:400">· Ally reviewer</span></h2><p class="aim">Objective, but wants good work accepted; names what&#x27;s strong and the smallest fixes that pass review.</p><p class="sans" style="font-size:14px"><a href="reviews/03-champion.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> The Champion  ·  <strong>Recommendation:</strong> Minor revision  ·  <strong>Confidence:</strong> 4 / 5</p>
+<h2>Summary</h2>
+<p>The submission asks how much of the <em>Dictyostelium</em> life cycle a swarm of wheeled robots can reproduce when each robot senses and communicates only by touch. It gives a compact rule set (interior robots brake; edge robots crawl along the mass toward a scent while pressing toward the COM; a contact target that depends on distance from the COM, Eq. 1; front settling; tail lag). In simulation, these rules make a blob migrate as a teardrop slug. The rules are extended to a full forage → aggregate (click relay plus binaural hearing) → slug → &quot;stalk&quot; → spore cycle. The last central component is then removed: each robot rebuilds the blob from link-state entries that are gossiped only between touching robots and relaxed by four Gauss–Seidel sweeps (Sec. 6.1). The deliverables are three single-file browser sims, a seeded headless harness that runs the sims' own code, sweeps and plots behind every figure, a $118/robot no-custom-PCB hardware design, a project site, and an agent brief. As a perspective it delivers what it promises, and the hand-off engineering is unusually strong.</p>
+<h2>Strengths</h2>
+<ul>
+<li><strong>The core idea is unusual and well chosen.</strong> Touch is the only sense and the only channel. That is a tighter constraint than Kilobot-style IR neighbourhoods or the morphogen swarms of Slavkov et al., and it makes the body of the swarm its own communication network. The paper's best single idea is Sec. 6: link-state routing (OSPF) carried by epidemic gossip whose only medium is physical contact, combined with a shared compass frame, so the SLAM-like layout problem reduces to linear least squares over positions alone (Eqs. 3–6). It is simple, cheap, and new to me in this setting.</li>
+<li><strong>The paper matches the code, and I checked it.</strong> <code>need()</code> in <code>sims/v3-decentralized.html:175</code> implements Eq. 1, including the asymmetric weight and the tail-stretched break distance. <code>computeMap()</code> (<code>v3:178–190</code>) is exactly the BFS layout plus four in-place averaging sweeps of Eq. 5, with <code>LINK=2.05*R</code> as in Eq. 4. The stage key <code>sk=cy*5+s</code> and the rumour rule <code>maxSk%5&gt;=2</code> (<code>v3:165,225</code>) match Sec. 6.1 &quot;Stage rumors&quot;. The defaults in <code>P</code> (<code>v3:101–102</code>, <code>v1:88</code>) match the appendix table.</li>
+<li><strong>Bit-exact reproducibility.</strong> I re-ran <code>node experiments/run_sweeps.mjs cycle</code> on a scratch copy (10 min wall time). The regenerated <code>cycle_vs_n.json</code> is byte-identical to the committed file. Independently, I replayed three <code>maps_vs_comms</code> rows (mhz 0.5, loss 80, mhz 5; seed 11) with my own driver on the shipped harness. They match the committed JSON to every printed digit (e.g. complete 0.62397, comErr 3.1121 at 0.5 Hz). Few perspectives, and not many full papers, reach this standard.</li>
+<li><strong>The text's numbers trace to the JSON.</strong> Sec. 4 says 17% / L/W 1.11 at lag 0, 11% / L/W 1.99 at lag 0.95, and a head about twice the tail width. The JSON means are 0.173, 1.11, 0.106 and 1.99, with head/tail 10.91/4.72 = 2.3. &quot;Round preset wider than long&quot;: L/W 0.70. &quot;84–100% joined&quot;: slugFrac 0.84–1.0. The figures plot these JSON values faithfully; I compared Figs. 2, 3 and 5 by eye.</li>
+<li><strong>Honest negative knowledge.</strong> &quot;Lessons from building the rules&quot; (Sec. 4.1) records three failure modes (chains, fingers, runaway breakaways) and the fix for each. Other builders need exactly this, and papers rarely include it. The paper also says clearly that the &quot;stalk&quot; is an LED fade because wheeled robots cannot climb (Sec. 5), and that stage logic is the fragile part under heavy loss (Sec. 6.2).</li>
+<li><strong>The v3 sim does not cheat where it matters.</strong> Under the default <code>opt.oracle=false</code>, COM and blob size come only from <code>u.erel</code>/<code>u.en</code> (<code>v3:248,253,258</code>). Heading error is applied to reported link bearings (<code>v3:220</code>), and true positions enter only through the physics, the sound field and the admitted scent/at-food sensors. (Small leaks are listed under Weaknesses.)</li>
+<li><strong>The hand-off is designed as a deliverable.</strong> It includes <code>AGENTS.md</code> with rules, house rules and open questions; <code>HOW_TO_REVIEW.md</code> with claim→source tables and its own &quot;known soft spots&quot;; one implementation shared by the browser and the harness; and a deterministic reference checker (<code>check_refs.py</code>: 20 entries, 0 errors). Credit is consistent across paper, README, <code>CITATION.cff</code> and site. The inspirations (Ze Frank video, Burns et al.) are clearly marked as such.</li>
+<li><strong>The hardware is genuinely buildable.</strong> <code>bom.csv</code> sums to $118.31 core. 10×core + $115 shared = $1,298, matching &quot;about $1,300&quot;. The decentralized add-on is $39.76, matching &quot;about $40 more&quot;. The power budget is internally consistent (4.4 W / 0.9 ≈ 4.9 W; 7.4 Wh / 4.9 W ≈ 1.5 h), and the plan rightly stages a camera oracle before the decentralized build.</li>
+</ul>
+<h2>Weaknesses</h2>
+<ol>
+<li><strong>[major] The headline slug result (Fig. 2) comes from the oracle-COM, unicycle sim, and the paper does not say so where the figure appears.</strong> <code>slugSweep()</code> uses <code>v1-touch-slug.html</code>, whose <code>step()</code> computes the true COM <code>C0=com()</code> for every robot (<code>v1:140</code>) and uses unicycle steering (<code>v1:168</code>). The hardware is mecanum with fixed heading, and the decentralized claim rests on v3. A hostile reviewer will say the slug shape was shown only with an omniscient COM. <em>This is fixable, and I checked that the fix works.</em> I ran a 50-robot preformed slug in v3 at defaults (lag 0.85) for 30 s after a 10 s settle, 3 seeds each (script <code>/tmp/scratch-champion/scripts/v3slug.mjs</code>). Own maps: speed 0.137–0.139 of wheel speed, L/W 1.51–1.62. Oracle: speed 0.128–0.132, L/W 1.50–1.54. So the decentralized maps give slugs at least as fast and as elongated as the oracle, in the holonomic sim. The authors did not report this, and it is probably the most persuasive result available to them.</li>
+<li><strong>[major] The map-completeness metric hides over-counting, and one &quot;finding&quot; is true by construction.</strong> <code>mapQuality()</code> uses <code>min(1, know/truth)</code> (<code>run_sweeps.mjs:68</code>). In my replay at defaults, 15.6% of robot-samples held <em>more</em> robots than their true contact component: stale or departed robots, as the Fig. 4 caption concedes. The cap scores these as perfect. Completeness is also a pure count, and drift only rotates link bearings (<code>v3:220</code>). So &quot;compass drift does not shrink maps&quot; (Sec. 6.2, Fig. 5 top-right) cannot come out any other way and should not be presented as an empirical observation. The COM-error row is the informative one.</li>
+<li><strong>[minor] &quot;COM error triples&quot; understates the result.</strong> At 0.5 Hz the mean comErr is 3.22 vs 0.69 at 5 Hz, about 4.7×. &quot;Maps fall apart&quot; at 0.5 Hz means 61% complete. That is accurate, but the 1 Hz point is already 95.6% / 0.96 r, so the knee lies between 0.5 and 1 Hz, and only two points are sampled below 2 Hz.</li>
+<li><strong>[minor] The &quot;about 9 contacts&quot; hop estimate is unscripted (as the authors admit), but it holds up.</strong> My script measured mean contact-graph eccentricity over slug members in the 50-robot v3 slug as 8.2–8.9 across 6 runs. That is consistent with &quot;about 9&quot;, so the f ≳ 1.25 Hz estimate stands. It should be scripted.</li>
+<li><strong>[minor] Small information leaks in v3 beyond the admitted scent and at-food sensors.</strong> (a) Aggregating robots (stage 1) steer to the true food position <code>env.f1</code> from any distance once they touch a clicker (<code>v3:247</code>), not only within smell range. (b) The head direction <code>hx,hy</code> is computed from the estimated COM to the <em>true</em> food position (<code>v3:255</code>), not from local scent. (c) Growing robots steer to the true <code>env.f2</code> (<code>v3:261</code>). (d) Spore dead reckoning is perfect (<code>v3:265</code>). None of these drives the main claims, and with the food far away (b) is nearly the same as scent. A sceptic will still find them, so they should be gated or disclosed.</li>
+<li><strong>[minor] Statistical thinness is acknowledged but should appear in the claim wording.</strong> &quot;Every run we tried completed a full cycle&quot; rests on 8 runs (2 seeds × 4 sizes, Fig. 3). &quot;Migration grows with swarm size&quot; rests on 2 seeds per size, and the variance at N = 80 is large (slug phase 176 s vs 233 s). Also, the <code>done</code> criterion counts never-joined stage-0 robots as finished (<code>run_sweeps.mjs:96</code>), which is reasonable but should be stated.</li>
+<li><strong>[minor] The hardware docs have small inconsistencies.</strong> IMU SDA/SCL is assigned to GPIO 47/48 (<code>DESIGN.md:88</code>), yet the note three lines later says the onboard RGB LED may be on GPIO 48 and to &quot;keep the IMU off it&quot; (<code>DESIGN.md:93</code>). &quot;Top speed ... about 5× the sim's slug speed&quot; (<code>DESIGN.md:17</code>) should say <em>wheel</em> speed: 1.6 r/s × 0.1 m = 0.16 m/s vs 0.75 m/s, while slug speed is about 0.02 m/s. The &quot;What the v3 sim says&quot; paragraph (<code>DESIGN.md:145</code>) quotes a combined 50% loss / 1 Hz / fast-drift result (COM error 4–5 robot-widths) that no script produces. The abstract pairs &quot;remove the last central component&quot; with &quot;$118-per-robot&quot;. That price is the camera-MVP robot; the decentralized one is about $158.</li>
+<li><strong>[minor] Eq. 1 leaves w and the stretched distance undefined in symbols.</strong> The code's <code>w = max(0, 1 + asym·f)</code> and the use of <code>dnb</code> (tail-stretched) for the break test are only described in words. Fig. 2's y-axis label is clipped.</li>
+</ol>
+<h2>Requests for the next version</h2>
+<ol>
+<li>Add a v3 slug-shape panel or table: speed and L/W for own maps vs oracle, for a few lag values, ≥3 seeds. Say explicitly in Sec. 4 that Fig. 2 uses v1's true-COM, unicycle sim. <em>(W1)</em></li>
+<li>Report map <em>precision</em> alongside completeness (robots in the map that are not in the true component), or drop the <code>min(1,·)</code> cap. Reword the drift sentence to &quot;drift leaves map size unchanged by construction; it bends maps, which shows up as COM error&quot;. <em>(W2)</em></li>
+<li>Change &quot;triples&quot; to &quot;rises nearly fivefold&quot;. Add 0.75 Hz and 1.5 Hz points to the rate axis so the knee, and the 1.25 Hz prediction, can be tested directly. <em>(W3, W4)</em></li>
+<li>Script the hop-eccentricity measurement into <code>run_sweeps.mjs</code> (my 15-line BFS reproduces about 8.4). <em>(W4)</em></li>
+<li>Gate stage-1 and stage-3 food steering by <code>P.smell</code>, use the robot's own noisy scent for the head direction, and add encoder-like noise to spore dead reckoning. Then re-run <code>cycle</code>. Or list these simplifications in Sec. 3. <em>(W5)</em></li>
+<li>Increase cycle seeds to 5 per size and state the <code>done</code> criterion in the Fig. 3 caption. <em>(W6)</em></li>
+<li>Fix the IMU pin conflict, the &quot;5× slug speed&quot; wording, the unscripted DESIGN.md claim, and the abstract's price framing. <em>(W7)</em></li>
+<li>Write w(f) and the stretched distance explicitly under Eq. 1, and fix the clipped axis label. <em>(W8)</em></li>
+</ol>
+<h2>Questions for the authors</h2>
+<ol>
+<li>Did you try the full v3 cycle with the oracle on, for comparison? If the decentralized cycle times match the oracle's, as my slug-only check suggests, that is a strong sentence for the abstract.</li>
+<li>How sensitive is the 70% join threshold to knowing N? Robots read the global swarm size (<code>thrN</code>, <code>v3:230</code>); the sim's note says so, but the paper does not. Is there a size-free trigger (for example, map growth plateauing)?</li>
+<li>For radio-plus-contact pairing, how many simultaneous contacts per robot per second do you expect in a packed slug? That is the ambiguity budget a bench test should target.</li>
+<li>Does the K = 4 relaxation matter? A one-line run at K = 1 and K = 20 would show whether COM error is dominated by layout or by staleness.</li>
+</ol>
+<h2>The case for acceptance</h2>
+<p><strong>To the editor:</strong> this is the kind of perspective the format exists for. It poses a crisp, unusual question: can a swarm sense, talk and coordinate <em>only through touch</em> and still run a multi-stage collective life cycle? It answers with working artifacts rather than speculation. I would make the case on four grounds.</p>
+<p><em>First, the decentralized mapping idea is the real contribution, and it is undersold.</em> Touch-gossiped link-state entries in a shared compass frame make self-localisation of a blob a cheap least-squares problem that a microcontroller can solve. The paper shows maps tolerate 60% message loss (99.4% complete, COM error 0.84 r) and identifies message rate as the binding constraint, with a back-of-envelope bound (Eq. 7) that matches both the measured knee and my independent measurement of hop eccentricity (about 8.4 vs the claimed 9). My additional run shows the decentralized maps drive the slug as well as an oracle does: 0.138 vs 0.130 of wheel speed, L/W 1.57 vs 1.52. That result belongs in the paper and would answer the most obvious objection.</p>
+<p><em>Second, the evidence chain is verifiable end to end.</em> Every figure regenerates from seeded scripts that execute the browser sims' own code. I reproduced a full sweep byte-for-byte and three map rows exactly. Every number I checked in the text traces to JSON. That is better provenance than most results papers offer.</p>
+<p><em>Third, it lowers the barrier to building.</em> A $118 off-the-shelf robot, with a staged camera-oracle-first build plan and a priced, mostly sourced BOM, means a lab or a well-equipped class could reproduce a 10-robot version. The risks it lists (mecanum slip under push, Velostat drift) are the right ones.</p>
+<p><em>Fourth, it is honest.</em> Limitations are stated in context, not only at the end. Failure modes are recorded. The stalk is called a stand-in. The AI collaboration is disclosed plainly and consistently. The weaknesses I found are framing and metric issues, not wrong results. None of them overturns a claim, and each can be fixed in a day.</p>
+<h2>Fixes that get this over the line</h2>
+<p>Ordered by how much hostile-review risk each removes per hour of work:</p>
+<ol>
+<li><strong>Add a &quot;maps vs oracle&quot; slug comparison in v3 (about 1 hour, mostly compute).</strong> This neutralises &quot;the slug only works with an omniscient COM&quot;. The harness already exposes <code>opt.oracle</code>; my 30-line script does it. Put one sentence plus a small table in Sec. 6.2, and a clause in the abstract.</li>
+<li><strong>Disclose Fig. 2's provenance in one sentence.</strong> &quot;Fig. 2 uses the v1 sim with a true COM and unicycle motion; Sec. 6.2 repeats the key point in the decentralized, holonomic v3.&quot; This costs nothing and stops a reviewer from treating the gap as hidden.</li>
+<li><strong>Fix the completeness metric and the drift sentence.</strong> Add map precision, or report over-count share. Reframe drift as affecting accuracy, not size. This prevents the charge that the metric was built to look good.</li>
+<li><strong>Close the small v3 leaks or list them in Sec. 3.</strong> Either gate stage-1/3 food steering by smell range and use local scent for the head direction, or add a sentence: &quot;the sim also gives aggregating and growing robots the food direction; a smell-range-limited version is future work.&quot; Re-run <code>cycle</code>.</li>
+<li><strong>Script the hop count and add two rate points (0.75, 1.5 Hz).</strong> This turns the back-of-envelope estimate into a tested prediction. That is a nice, falsifiable result for a perspective.</li>
+<li><strong>Tighten wording:</strong> &quot;triples&quot; → &quot;nearly fivefold&quot;; &quot;every run we tried&quot; → &quot;all 8 runs (2 seeds × 4 sizes)&quot;; the abstract price → &quot;$118 (camera-assisted) to about $158 (fully decentralized)&quot;. Fix the GPIO 48 conflict and the &quot;5× slug speed&quot; line in <code>DESIGN.md</code>.</li>
+</ol>
+<p>With items 1–3 done, I would argue for acceptance without reservation.</p>
+<h2>Scores</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score (1–5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soundness (claims match evidence)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Significance / potential</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Clarity</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Reproducibility &amp; hand-off</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Fidelity to the inspiration</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Practicality / buildability</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="panel" id="the-builder" data-n="4" role="tabpanel"><h2>4. The Builder <span style="font-size:16px;color:var(--muted);font-weight:400">· Industry engineer</span></h2><p class="aim">Doesn&#x27;t care about acceptance; asks whether it will work in the real world, and where it could pay off.</p><p class="sans" style="font-size:14px"><a href="reviews/04-builder.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> The Builder (industry robotics engineer: drivetrains, firmware, sensors, batteries, manufacturing, field reliability)  ·  <strong>Recommendation:</strong> Major revision  ·  <strong>Confidence:</strong> 4 / 5</p>
+<h2>Summary</h2>
+<p>The repo proposes a swarm of small robots that sense each other only through a bumper ring and reproduce the slime-mold life cycle: forage, gather, crawl as a slug, &quot;grow&quot;, scatter. It ships three browser sims, a sweep harness, and a hardware starting point (<code>hardware/DESIGN.md</code>, <code>hardware/bom.csv</code>). That design is a 200 mm mecanum robot on an ESP32-S3 with an 8-sector Velostat skin, about $118 a unit, built from breakout boards on protoboard. A $115 overhead camera &quot;oracle&quot; fills in for the senses touch can't give yet. A $40-per-robot add-on (IMU, two mics, buzzer) drops the camera from the control loop. I judged the hardware as a build package: will ten of these drive, feel each other, talk, and survive a day of demos? Mostly yes for a single bench unit and the camera MVP. The touch skin and the &quot;who am I touching?&quot; problem are not retired, and the sim assumes both away.</p>
+<h2>Strengths</h2>
+<ul>
+<li><strong>The BOM math is right.</strong> I summed <code>bom.csv</code> per variant: core $118.31, shared $115.00, decentralized add-on $39.76. That gives 10 × 118.31 + 115 = $1,298.10, which matches &quot;about $1,300&quot; (<code>DESIGN.md:3</code>, paper Sec. 7), and $158.07 per decentralized unit matches <code>DESIGN.md:143</code>. Every qty × unit = line row checks out. Prices are dated (<code>DESIGN.md:5</code>) and estimates are flagged. That's better than most BOMs I get from startups.</li>
+<li><strong>The pin map was done by someone who has been bitten before.</strong> It avoids the strapping pins, USB pins and octal-PSRAM pins, puts the touch mux on ADC1 because ADC2 is unreliable with the radio on, and warns about 3.3 V data into the NeoPixel (<code>DESIGN.md:90–97</code>). Four quadrature encoders fit the S3's four pulse-counter units exactly.</li>
+<li><strong>The drive numbers hold up.</strong> 300 rpm × π × 48 mm = 0.754 m/s (<code>DESIGN.md:15</code>). N20 stall at about 0.42 A is far inside the DRV8833's per-channel rating. A 7.4–8.4 V bus with PWM capped at 80% gives about 6.7 V peak on 6 V motors, which is acceptable.</li>
+<li><strong>The firmware architecture is right.</strong> One pure behavior core compiled into both firmware and a desktop harness (<code>DESIGN.md:101</code>), a 300 ms comms watchdog, and stops on low battery and over-force (<code>DESIGN.md:112</code>).</li>
+<li><strong>The build plan is staged sensibly</strong> (<code>DESIGN.md:159–164</code>): one robot on the bench, measure, update the sim, then 3, then 10. The risks table names the real problems (mecanum slip, Velostat drift, sector seams).</li>
+<li><strong>The camera-MVP-first strategy is smart.</strong> It separates &quot;can the robots physically do this&quot; from &quot;can they work out where they are&quot;. That is how you de-risk a product.</li>
+</ul>
+<h2>Weaknesses</h2>
+<ol>
+<li>
+<p><strong>[critical] The sim assumes each robot knows exactly who it's touching. Hardware has no way to do that yet.</strong> In <code>sims/v3-decentralized.html:215–216</code>, a contact pushes the true neighbor index <code>j</code> into <code>a.nb</code>. Gossip (<code>:224</code>) then only drops messages at rate <code>loss</code>. No message is ever attributed to the wrong neighbor. The recommended hardware channel is &quot;radio + contact pairing&quot;, matched on contact timing (<code>DESIGN.md:133,137</code>). That approach works for <em>events</em>, but in a packed blob most contacts are <em>persistent</em>: interior robots brake and hold (AGENTS.md rule 1), so no fresh onset exists to pair on. Contact onset through 5–10 mm of foam, a 200 Hz scan and a baseline-tracking filter will also jitter by tens of ms, while several neighbors touch at once. Wrong edges in the contact graph corrupt every map built on top of it, and Fig. 5 / Sec. 6 never test that. This is the core risk of the decentralized story, and it's listed only as &quot;Watch for: ambiguity&quot; in a table.</p>
+</li>
+<li>
+<p><strong>[major] The touch skin in the sim is not the touch skin in the BOM.</strong> The sim's compliant margin is <code>skin: 0.35</code> r (<code>sims/v3-decentralized.html:102</code>, <code>v1:88</code>), which is 35 mm on a 100 mm-radius robot, and its contact force is a clean geometric ramp (<code>v3:214</code>) with no noise, threshold or drift. The hardware foam is 5–10 mm (<code>DESIGN.md:28</code>), or 0.05–0.1 r. That is below the slider minimum of 0.1 (<code>v1:109</code>). <code>DESIGN.md:28</code> calls the foam &quot;the sim's compliant skin margin&quot;, so the doc itself claims a match that the numbers don't show. I ran v1's slug at the tail-lag default with a thinner skin, 2 seeds each (<code>/tmp/scratch-builder/skin.mjs</code>). Slug speed as a fraction of v went 0.12 (skin 0.35) → 0.17 (0.1) → 0.22 (0.05), and no robots were lost. So the rules seem to survive a realistic skin, which is good news. Still, the docs claim a correspondence that the default parameters don't have, and no run has injected sensor noise or false contacts.</p>
+</li>
+<li>
+<p><strong>[major] The Velostat sandwich is the weakest physical link.</strong> Per robot, it's 8 hand-made strips, about 75 × 20 mm, with copper tape, behind foam and an outer shell (<code>DESIGN.md:22–31</code>). Issues from experience:</p>
+<ul>
+<li><strong>Low signal.</strong> A 300–400 g robot (my estimate; no mass is given anywhere) pushing through mecanum rollers makes contact forces of maybe 1–3 N. Spread over 15 cm² behind foam, that's about 1 kPa, at the bottom of Velostat's useful range, where drift and hysteresis dominate.</li>
+<li><strong>Preload.</strong> The shell's tension and the curved wall press on the sandwich at rest. The baseline then varies per sector and per robot, and the fixed 10 kΩ divider (<code>:31</code>) may sit near the rail.</li>
+<li><strong>Wear.</strong> Copper tape peels and solder joints to the tape crack after a few thousand bumps. Velostat creeps.</li>
+<li><strong>Geometry doesn't close.</strong> A 200 mm outer bumper minus 2 × (5–10 mm foam + shell) leaves the wall at about 170–180 mm diameter, roughly 535–565 mm around. Eight 75 mm strips need 600 mm. The strips overlap, and the risk table's &quot;overlap sector edges slightly&quot; (<code>:153</code>) would short adjacent sectors' electrodes unless they are insulated.
+Nothing here is fatal for one bench unit. It's a big problem for ten units that must read the same.</li>
+</ul>
+</li>
+<li>
+<p><strong>[major] Battery safety and charging logistics won't pass a public demo.</strong> The design uses unprotected packs, a firmware cutoff only, and one shared balance charger (<code>DESIGN.md:62,155</code>; <code>bom.csv:22</code>). Robots that ram each other all day are exactly where you want a protection board, and a firmware cutoff does nothing for a short. One charger at about 1 h a pack means about 10 h to recharge the swarm for a 1.5 h run. Please verify that the SparkFun 7.4 V 1000 mAh pack (<code>bom.csv:11</code>) actually has a balance lead. I couldn't check offline, but I recall SparkFun's 2-cell Li-ion packs shipping with a 2-pin JST and a built-in protection circuit. If so, the doc is wrong in either direction: either the pack is protected (good, and the text should say so) or there's no balance lead and the specified charger won't balance it.</p>
+</li>
+<li>
+<p><strong>[major] The decentralized pin change breaks position hold.</strong> Freeing pins for I²S by going to single-channel encoders (<code>DESIGN.md:141</code>) removes direction sensing. The design's main mitigation for being shoved is &quot;encoder position hold&quot; (<code>:151</code>), and a single-channel encoder can't tell which way it's being back-driven, which is exactly the case when you're shoved. Find another route: an I²C GPIO expander for the mux select lines frees 4 pins, or move the mux select to a 74HC595.</p>
+</li>
+<li>
+<p><strong>[major] The ArUco tag is probably too small for the camera.</strong> The tag sits &quot;in the center&quot; of a 37 mm 12-LED ring (<code>DESIGN.md:72</code>), so the usable area is under about 23 mm. The 10-robot sim arena is 38 × 24 r, about 3.8 × 2.4 m (I measured <code>AW</code>/<code>AH</code> via the harness). Seen through a 1080p wide-angle webcam, that's about 2 mm per pixel, so the tag is about 10 px across. A 4×4 ArUco needs 6 cells across, so that's under 2 px per cell. Detection will drop out and yaw will be noisy, and yaw is the heading-hold input in the camera MVP. Use a 60–80 mm tag on the cap and put the LEDs around it or beside it.</p>
+</li>
+<li>
+<p><strong>[minor] The IMU pin is contradicted by its own note.</strong> IMU SCL is on GPIO 48 (<code>DESIGN.md:88</code>), but <code>:93</code> says the onboard RGB LED may be on 48 and to &quot;keep the IMU off it&quot;. Pick 38/47, or say which board revision you assume.</p>
+</li>
+<li>
+<p><strong>[minor] Power-budget bookkeeping.</strong> The 90% buck efficiency is applied to the motors (<code>DESIGN.md:58</code>), but the motors run straight off the pack (<code>:60</code>). &quot;18 mA per LED at full brightness&quot; (<code>:57</code>) is one color channel; white is about 3× that. The net result, about 1.5 h, is plausible for gentle driving. Pushing contacts runs motors toward stall (0.42 A each, about 10 W for four), so heavy-contact runtime could be closer to 45 min. Nobody has measured it.</p>
+</li>
+<li>
+<p><strong>[minor] The 10-robot build is below the swarm sizes the paper studies.</strong> <code>cycle_vs_n.json</code> starts at N=20. I ran v3 at N=10/15/20 (3 seeds each, <code>/tmp/scratch-builder/n10.mjs</code>). Every run completed the cycle (N=10 finished at 40–63 s of sim time, max slug fraction 0.70–0.90), and the N=20 seeds 11/22 reproduced the committed JSON exactly. So the plan works in sim at 10. But a 10-robot &quot;slug&quot; has one or two interior robots, which makes the teardrop visually weak. The money shot needs 20–30 units, and that changes the build-cost math (see below).</p>
+</li>
+<li>
+<p><strong>[minor] Sound and EMI.</strong> No snubber caps on the N20s, and two MEMS mics about 100 mm from four brushed motors and rattling mecanum rollers (<code>DESIGN.md:139</code>). Expect to stop and listen. Put 100 nF across each motor and run the click detector only while the wheels are still.</p>
+</li>
+</ol>
+<h2>Requests for the next version</h2>
+<ol>
+<li>Add a &quot;misidentified contact&quot; rate to v3 gossip (assign a wrong ID to a fraction of edges, not just drop them) and sweep it next to <code>loss</code> in Fig. 5. State the pairing error rate the hardware must hit. (W1)</li>
+<li>Bench-test radio pairing on <strong>persistent</strong> contacts. Better: add an active handshake. Each robot modulates its own push in a short ID-coded &quot;wiggle&quot; (or its LED/IR), and neighbors correlate it on the matching sector. That keeps it touch-only, which is on-theme. (W1)</li>
+<li>Set the sim's default <code>skin</code> to the hardware foam thickness (or change the foam), lower the slider minimum, and add per-sector noise, threshold and drift to the contact model. Then rerun Figs. 2 and 5. (W2)</li>
+<li>Build one bumper sector and publish a force-vs-ADC curve plus a 1,000-bump drift log before cloning it ten times. Keep a plan B in the BOM (W3; see &quot;Will it fly?&quot;).</li>
+<li>Specify protected packs or a $1–2 2S BMS per robot, and charge in the robot through a dock or pogo pins. Fix the pack/charger mismatch. (W4)</li>
+<li>Keep quadrature encoders in the decentralized variant (I/O expander). (W5)</li>
+<li>Resize the tag and check the camera's pixels per tag for the arena size. (W6)</li>
+<li>Fix GPIO 48 and the power table. Give a target robot mass. (W7, W8)</li>
+</ol>
+<h2>Questions for the authors</h2>
+<ul>
+<li>What is the target robot mass, and the actual push force a crawler can apply through the rollers? Everything about touch sensitivity hangs on that number.</li>
+<li>Is the 0–1 force value actually used by the rules, or only contact/no-contact per sector? If the latter, the skin can be much simpler (see below).</li>
+<li>For radio pairing in a jammed blob: what fresh event do interior robots pair on?</li>
+<li>Is the BNO085's world-aligned heading meant to come from the magnetometer (unreliable indoors near motors and rebar) or the gyro (drifts per robot)? The map builder needs a common &quot;north&quot; for all robots (<code>DESIGN.md:127</code>).</li>
+</ul>
+<h2>Will it fly?</h2>
+<p>Component by component, for a 10-unit build:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Verdict</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BOM totals</td>
+<td><strong>Flies</strong></td>
+<td>Arithmetic verified (above). Add 15–25% for shipping, tax, spares and the motors you'll burn. Real cash is about $1,500–1,700 for ten. Labor is the hidden cost: 8 hand-made Velostat sectors, 4 encoder harnesses and about 40 protoboard joints per robot is 4–6 h a unit, so a week for ten.</td>
+</tr>
+<tr>
+<td>ESP32-S3 DevKitC + pin map</td>
+<td><strong>Flies, with fixes</strong></td>
+<td>Clean except GPIO 48 (W7) and the single-channel encoder swap (W5). LEDC has 8 channels and the motors use all 8 if every IN pin gets PWM. Put motors on MCPWM so the buzzer has a channel.</td>
+</tr>
+<tr>
+<td>N20 + 48 mm mecanum + DRV8833</td>
+<td><strong>Flies</strong></td>
+<td>Ratings match. Mecanum on hard floors only, as stated. Mecanum hubs on 3 mm N20 D-shafts loosen; use set-screw or epoxied adapters, not a press fit. Note on &quot;braked robots slide&quot;: with all four motors actually holding (brake mode, 50:1 gearbox), a mecanum base resists translation better than the doc suggests. Creep comes from roller play and floor slip. Measure it; don't assume it.</td>
+</tr>
+<tr>
+<td>Velostat skin</td>
+<td><strong>Shaky</strong></td>
+<td>W3. For the demo, the most reliable cheap alternative is a <em>floating rigid bumper</em> on springs with 8 microswitches or slotted optical interrupters (Roomba-style: binary per sector, effectively zero drift, about $3 a robot). If you need force magnitude, mount the rigid ring on 3–4 small load cells or use Hall sensors + magnets on a compliant mount. Either way the sensors sit off the wear surface. Velostat stays a fine research option, but not plan A for ten identical units.</td>
+</tr>
+<tr>
+<td>Mux + ADC readout</td>
+<td><strong>Flies</strong></td>
+<td>9 channels at 200 Hz is trivial. Add a 100 nF cap at SIG and a few µs of settle time after each mux switch; the 25 kΩ battery-divider source impedance needs it.</td>
+</tr>
+<tr>
+<td>Power</td>
+<td><strong>Flies electrically, fails operationally</strong></td>
+<td>1.5 h is plausible on paper, but unprotected packs plus one charger is a safety and logistics problem (W4). The Mini360 is fine for this load, though its real continuous rating is well below the &quot;3A&quot; on the label.</td>
+</tr>
+<tr>
+<td>Camera oracle + ESP-NOW</td>
+<td><strong>Flies, after the tag fix</strong></td>
+<td>160 B per frame at 30 Hz is nothing. ESP-NOW broadcast has no ACK; the 300 ms watchdog covers it. The tag size is the problem (W6).</td>
+</tr>
+<tr>
+<td>Decentralized gossip</td>
+<td><strong>Flies at 10, not at 100</strong></td>
+<td>Entries are 10–20 B, so the full table is about 2 KB at 100 robots (<code>DESIGN.md:127</code>). Full-table exchange at 5 Hz across 100 robots is about 1 MB/s of shared 2.4 GHz air. ESP-NOW's default rate won't carry that; send deltas only. IR per sector (<code>:134</code>) with TSOP-style receivers gives a few hundred bytes/s at best and works only with deltas.</td>
+</tr>
+<tr>
+<td>Contact pairing</td>
+<td><strong>Unproven</strong></td>
+<td>W1. This is <em>the</em> risk.</td>
+</tr>
+<tr>
+<td>Mics + buzzer</td>
+<td><strong>Probably flies</strong></td>
+<td>A 200 mm baseline gives about 0.58 ms max TDOA, about 28 samples at 48 kHz: enough. Stop-and-listen and motor caps are needed (W10).</td>
+</tr>
+<tr>
+<td>Mechanical</td>
+<td><strong>Flies</strong></td>
+<td>Track width math is plausible. Bumpers at 40–70 mm on every unit so bumpers meet bumpers is the right call. Sector strips don't fit the wall circumference (W3). The top deck lifts off on JSTs, which is good for service.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bottom line:</strong> one bench robot and a 3–10 robot camera-MVP demo are buildable from this doc in a few weeks by a competent hobbyist. The decentralized version is a research project gated on contact identification.</p>
+<h2>Where this could make money or make noise</h2>
+<p>Ranked by how close it is:</p>
+<ol>
+<li><strong>Museum, science-center and art installation (closest).</strong> Twenty to thirty glowing pucks that clump, crawl as a slug and scatter is a crowd-pleaser, and touch-only means visitors can safely shove them and become part of the swarm. <em>Missing:</em> a robust bumper (switch-based), protected batteries with auto-docking for unattended operation, 20+ units, enclosed shells, and a fault mode where a dead robot gets treated as an obstacle.</li>
+<li><strong>Education kit (swarm robotics / emergent behavior / biology crossover).</strong> At $118 it lands in the same price band as existing classroom robots, and the browser sims are already the curriculum. <em>Missing:</em> a $5 custom PCB to replace the protoboard (assembly drops from hours to minutes), a snap-fit chassis, a block-coding layer over the behavior core, and lesson plans.</li>
+<li><strong>Research platform for dense-contact swarms.</strong> Most lab swarm platforms avoid contact; this one is built around it. <em>Missing:</em> measured skin characteristics, the C++ behavior core with a sim-in-the-loop test, and a published repeatability dataset (same seed, same start, ten runs).</li>
+<li><strong>Industrial: cooperative pushing and dense-packing logistics</strong> (many small units moving a pile or bulk goods as a blob, or squeezing through clutter where line-of-sight sensing fails), plus spill/leak search per AGENTS.md Q8. <em>Missing:</em> almost everything: payload, a real-world sensor for the &quot;food&quot; gradient (<code>DESIGN.md:124</code> admits it's open), floors that aren't melamine. Treat this as a pitch slide, not a roadmap.</li>
+</ol>
+<h2>Small additions with big payoff</h2>
+<p>The shortest path to a demo that wins over industry people:</p>
+<ol>
+<li><strong>One robot, one video, one plot.</strong> Drive it into a wall on each sector and show eight clean, repeatable contact traces, plus a 1,000-bump drift log. That single plot answers the first question every hardware person will ask.</li>
+<li><strong>Three robots doing interior-hold plus edge-crawl under the camera oracle,</strong> filmed overhead with the sim playing side by side. Sim-to-real agreement on one behavior beats a paper full of sweeps.</li>
+<li><strong>Switch-bumper fallback in the BOM</strong> (about $3 a unit), so the demo doesn't depend on Velostat calibration.</li>
+<li><strong>A $5 two-layer carrier PCB</strong> (DevKit socket, drivers, mux, buck, JSTs, BMS). It turns a weekend of soldering per unit into 20 minutes, and it's what makes &quot;20 units&quot; believable.</li>
+<li><strong>A pairing-error sweep in v3</strong> (Request 1). It tells you whether the cheap radio route is good enough before anyone builds IR rings.</li>
+<li><strong>A charging dock or pogo-pin pad</strong> where sporulation sends robots home. It fits the life-cycle story and fixes the logistics.</li>
+</ol>
+<h2>Scores</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score (1–5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soundness (claims match evidence)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Significance / potential</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Clarity</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Reproducibility &amp; hand-off</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Fidelity to the inspiration</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Practicality / buildability</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="panel" id="the-naturalist" data-n="5" role="tabpanel"><h2>5. The Naturalist <span style="font-size:16px;color:var(--muted);font-weight:400">· Subject-matter expert (Dictyostelium biologist)</span></h2><p class="aim">Checks fidelity to the real slime mold and suggests biology worth borrowing.</p><p class="sans" style="font-size:14px"><a href="reviews/05-naturalist.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> The Naturalist (cell and developmental biologist, <em>Dictyostelium</em>)  ·  <strong>Recommendation:</strong> Minor revision  ·  <strong>Confidence:</strong> 4 / 5 (high on the biology, lower on the robotics, which I did not try to assess)</p>
+<h2>Summary</h2>
+<p>The submission proposes a swarm of wheeled robots that sense and talk only through touch (plus, in v3, clicks heard by two microphones), and asks how much of the <em>Dictyostelium discoideum</em> life cycle such a swarm can re-enact. It delivers a set of local contact rules that make a packed blob crawl as a teardrop &quot;slug&quot; (v1), a five-stage life cycle of forage, aggregate, slug, &quot;grow&quot; and spore with a central oracle (v2), and a version with no oracle where each robot rebuilds the blob from gossiped contact lists (v3). The paper is open that it is a perspective, and the repository is unusually easy to pick up. My review asks one question: how faithful is the borrowed biology, and where could the real organism improve the robots? Short answer: the introduction describes the organism correctly, but the simulated cycle reverses the role of food at two points and leaves out the two features that make <em>Dictyostelium</em> interesting as a collective: excitable relay waves and division of labour. The good news is that both are cheap to add, and both suit a touch-only machine.</p>
+<h2>Strengths</h2>
+<ul>
+<li><strong>The introduction gets the organism right.</strong> <code>paper/slugbot.tex:55</code> states that aggregation starts &quot;when food runs out,&quot; that the signal is relayed cell to cell, and that the slug moves toward light and heat. The cited sources are real and fit the claims: Kessin 2001, Gregor et al. 2010 (<em>Science</em> 328:1021) on the onset of collective cAMP pulsing, and Nakagaki et al. 2000 (<em>Nature</em> 407:470) on <em>Physarum</em> maze-solving (<code>paper/refs.bib:5–32</code>).</li>
+<li><strong>The v2 relay is a recognisable analogue of streaming.</strong> In <code>sims/v2-life-cycle.html:198–203</code>, every listener repeats the signal hop by hop and each robot steers toward the robot it heard from. That is the logic of cAMP relay and of the head-to-tail streams it produces. The page itself says it looks &quot;like the real slime mold's chemical relay&quot; (<code>v2:85</code>), and that is fair.</li>
+<li><strong>Contact-dependent cohesion is a good fit.</strong> The contact target m(d) (Eq. 1) and the &quot;press toward the COM, not toward whatever you touch&quot; lesson (Sec. 4.1) do roughly what EDTA-resistant cell–cell adhesion does after aggregation begins: they turn a loose stream into a coherent mass. The &quot;chains, not blobs&quot; failure mode recalls real streams.</li>
+<li><strong>The front-settling rule makes something like a tip.</strong> Requiring three contacts to settle at the front (<code>slugbot.tex:100</code>) gives a defined, densely packed leading region, the beginnings of an anterior organiser.</li>
+<li><strong>Stragglers are honestly reported.</strong> 84–100% of robots join (<code>experiments/results/cycle_vs_n.json</code>, <code>slugFrac</code> 0.84–1.0). This matches biology: real aggregations always leave non-aggregating cells behind, and these are now thought to have ecological value as a &quot;loner&quot; population.</li>
+<li>The paper is modest about its toy physics (Sec. 8). As a biologist I found it a pleasure to read: it is clear, well cited, and never claims more than it has.</li>
+</ul>
+<h2>Weaknesses</h2>
+<ol>
+<li><strong>[major] Food is the cause of aggregation in the sims but its absence is the cause in the organism.</strong> In v2, food appearing switches the stage to Aggregate and robots gather <em>on</em> the food (<code>v2:195–204</code>). In v3, &quot;the first robot at the food clicks&quot; (<code>v3:236</code>; README line 5; Fig. 1 caption). In <em>Dictyostelium</em> it is the other way round. Amoebae feed and divide while bacteria last. Starvation triggers the developmental programme, and aggregation centres form wherever pacemaker cells first begin to pulse cAMP, not at food. The paper's own introduction (<code>slugbot.tex:55</code>) states the correct version, so the text and the sims contradict each other. This matters for the title claim &quot;lives like a slime mold,&quot; and it also costs the robots a useful behaviour (see Borrow #2).</li>
+<li><strong>[major] The slug is sent to &quot;a second food,&quot; and growth starts there.</strong> In v2, <code>setStage(2)</code> spawns food 2 and <code>setStage(3)</code> fires when the COM reaches it (<code>v2:156,206</code>). v3 has the same logic (<code>v3:168,258</code>). Real slugs do not migrate toward food. They leave the feeding zone and move toward light, heat and the open surface, guided by phototaxis and thermotaxis. Culmination happens where conditions favour spore dispersal: overhead light, low ambient ammonia, and drier air are the classic cues. It does not happen at a food source. Spores germinate when food is present. If the robots need a target for an application, that is fine, but it should be called a <em>dispersal site</em>, and &quot;arrival&quot; should be judged by the tip sensing that the gradient has stopped improving, not by map distance from the COM to the food.</li>
+<li><strong>[major] The &quot;click relay&quot; is not an excitable relay.</strong> In v3, each clicking robot clicks continuously about every 0.5–0.7 s (<code>v3:246</code>), and recruitment happens only through touching a clicker (<code>v3:236</code>). Nothing in it corresponds to the features Gregor et al. describe and the paper cites as inspiration (<code>slugbot.tex:71</code>): a threshold response, amplification, a refractory or adaptation period, and propagating waves. Without refractoriness there are no waves. Without waves the robots lose the single best directional cue the organism uses, namely which side the pulse arrived from first. That cue is available to touch-only robots (Borrow #1). Note that <code>hardware/DESIGN.md:139</code> already mentions a &quot;refractory pause after each click,&quot; which the sim does not implement.</li>
+<li><strong>[major] Every robot is identical for the whole cycle, so there is no cell-type differentiation.</strong> In the organism, cells in the mound sort into prestalk cells (about a fifth, which become the anterior tip) and prespore cells (the rest, behind). The proportions regulate: cut a slug in two and each half restores a tip and roughly normal proportions. At culmination, prestalk cells form the stalk and die so that the spores are lifted. This altruism is the defining feature of the social amoebae. The sims have one robot type, and the &quot;stalk&quot; is a uniform LED fade (<code>v2:220</code>, <code>v3:260</code>). The paper describes it as &quot;a stand-in for a stalk&quot; (<code>slugbot.tex:129</code>), which is honest, but division of labour is the part of the biology most likely to give a robot swarm something new.</li>
+<li><strong>[minor] The slug's shape is reversed.</strong> The paper reports &quot;a head about twice as wide as its tail&quot; (<code>slugbot.tex:107</code>, Fig. 2). A migrating <em>Dictyostelium</em> slug is roughly cylindrical, with a narrower, raised anterior tip that leads and organises, and a blunter rear. A wide packed head and thin tail is closer to a comet than to a grex. This is fine for robots, but &quot;teardrop slug&quot; should not be presented as a copy of the real shape.</li>
+<li><strong>[minor] In the sims bigger slugs are slower; in the organism they tend to be faster.</strong> The paper says migration time grows with N &quot;because larger slugs move more slowly&quot; (<code>slugbot.tex:131</code>). Migration durations from <code>cycle_vs_n.json</code> (grow minus slug) are 19–62 s at N=20 and 177–226 s at N=80. I did not check whether the distance to the second food scales with N, so the cause is unverified. In <em>Dictyostelium</em>, my recollection is that larger slugs migrate faster (Bonner, Koontz &amp; Paton, <em>Mycologia</em> 1953; please verify). A plausible cause of the difference is rule 1: interior robots brake (<code>slugbot.tex:85</code>), so thrust comes only from the perimeter (about √N) while the mass to be moved grows with N. In the slug, essentially all cells crawl, with the anterior cells contributing disproportionately. I am fairly but not fully confident of that division of force.</li>
+<li><strong>[minor] The size threshold uses a global count.</strong> The slug starts when a robot's map holds 70% of the known total N (<code>v3:248</code>, <code>slugbot.tex:194</code>). Cells never know N. Group size in <em>Dictyostelium</em> is regulated locally. A secreted &quot;counting factor&quot; causes oversized streams to break up into several aggregates, and density is sensed through secreted factors such as conditioned-medium factor. The global threshold also prevents the multiple-slug and competing-centre behaviours that AGENTS.md lists as open question 7.</li>
+<li><strong>[minor] Spores actively drive themselves apart</strong> (<code>v3:263–270</code>). Real spores are passive. Animals, water, or the height of the stalk disperse them, and spores germinate only when they sense food. That is a free cue for ending the robots' &quot;spore&quot; stage (Borrow #2).</li>
+</ol>
+<h2>Requests for the next version</h2>
+<ol>
+<li>Either make aggregation starvation-triggered (Borrow #2) or say plainly in the abstract, introduction and Fig. 1 that food is used as an aggregation beacon, <em>unlike</em> the organism. (W1)</li>
+<li>Rename &quot;second food&quot; to &quot;dispersal site&quot; or &quot;light/heat source,&quot; and add one sentence on what triggers culmination in the real organism. (W2, W8)</li>
+<li>Implement the refractory pulse relay that <code>hardware/DESIGN.md:139</code> already describes: fire on threshold, go quiet for a refractory period, steer toward the side the pulse arrived from first. Report whether waves appear and whether the front/back turning manoeuvre (<code>v3:240</code>) becomes unnecessary. (W3)</li>
+<li>Add a two-type option, prestalk-like versus prespore-like, with regulated proportions, and say what each type does in migration and culmination (Borrow #3). (W4)</li>
+<li>Correct the shape and size claims in Sec. 5. &quot;Teardrop&quot; is fine as a robot shape, but drop the implied match to the slug. Run one experiment with interior robots pushing forward weakly to test the √N explanation of slow large slugs. (W5, W6)</li>
+<li>Replace the global N threshold with a local criterion. Test whether large swarms then split into several slugs, as real large aggregates do. (W7)</li>
+<li>Add a short &quot;biology vs. robot&quot; table to the paper, like the one below, so readers can see at a glance what is borrowed and what is not.</li>
+</ol>
+<h2>Questions for the authors</h2>
+<ol>
+<li>Was gathering on food a deliberate engineering choice, for example to give the swarm a task, or a slip in translation? The introduction suggests you know the biology, so I suspect the former. Please say so.</li>
+<li>Do the v3 robots ever form streams, or do they arrive one by one as independent listeners? Streams are the visible signature of relay. In v2 you have them by construction.</li>
+<li>The design document mentions a refractory pause, but the sim clicks continuously. Which do you plan to build?</li>
+<li>When a slug splits by accident (Sec. 8 lists splitting as an open topic), does each fragment carry on? In the organism, each fragment regenerates a tip. What does each robot fragment do?</li>
+<li>Did the original undergraduate slides (<code>media/inspiration/</code>) intend food at the aggregation centre? I did not read them in detail.</li>
+</ol>
+<h2>What the biology actually does</h2>
+<table>
+<thead>
+<tr>
+<th>Biological stage / mechanism</th>
+<th>What the paper / sims do</th>
+<th>Accurate?</th>
+<th>What's missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vegetative growth</strong>: amoebae eat bacteria and divide</td>
+<td>&quot;Forage&quot; is a random walk with no food until it appears (<code>v2:195</code>, <code>v3:227</code>)</td>
+<td>Partly</td>
+<td>Feeding with no aggregation. Robots could &quot;feed&quot; (charge, do tasks) while scattered.</td>
+</tr>
+<tr>
+<td><strong>Starvation triggers development</strong> (hours of starvation before signalling starts)</td>
+<td>Food appearing triggers aggregation</td>
+<td><strong>No, inverted</strong></td>
+<td>A hunger timer: the absence of food triggers aggregation (Borrow #2)</td>
+</tr>
+<tr>
+<td><strong>Pacemakers / aggregation centres</strong> arise spontaneously; high-frequency centres dominate</td>
+<td>The centre is wherever the food is; one centre</td>
+<td>No</td>
+<td>Self-chosen centres. Competition by pulse frequency. Several centres in large populations.</td>
+</tr>
+<tr>
+<td><strong>cAMP relay</strong>: threshold, amplification, refractory period, outward waves (spirals and concentric rings)</td>
+<td>v2: hop-by-hop relay of a range signal. v3: continuous clicks, recruitment by touch.</td>
+<td>v2 partly; v3 no</td>
+<td>Refractoriness, propagating waves, wave-direction cue (Borrow #1)</td>
+</tr>
+<tr>
+<td><strong>Chemotaxis</strong> up the rising wavefront; adaptation stops cells reversing on the back of the wave</td>
+<td>Binaural steering toward summed loudness, with a rotate-to-resolve manoeuvre</td>
+<td>Analogous</td>
+<td>Using pulse <em>arrival order</em>, not loudness, for direction</td>
+</tr>
+<tr>
+<td><strong>Streaming</strong>: head-to-tail chains, contact-dependent adhesion</td>
+<td>v2: follow the robot you heard from (chains). v3: not explicit.</td>
+<td>v2 yes</td>
+<td>Head-to-tail &quot;follow the robot that touched you with the pulse&quot; in v3</td>
+</tr>
+<tr>
+<td><strong>Group-size regulation</strong> (counting factor breaks up big streams; density sensing)</td>
+<td>70% of known global N</td>
+<td>No</td>
+<td>A local size criterion, allowing several slugs</td>
+</tr>
+<tr>
+<td><strong>Mound and cell sorting</strong>: prestalk cells move to the top and form the tip</td>
+<td>None. All robots identical.</td>
+<td>No</td>
+<td>Two types sorted by differential motility or adhesion (Borrow #3)</td>
+</tr>
+<tr>
+<td><strong>Tip as organiser</strong>: a transplanted tip induces a new axis; waves start at the tip</td>
+<td>The front is defined by the scent direction; packed front via the settle rule</td>
+<td>Partly</td>
+<td>A tip identity that persists and leads, and regenerates if lost (Borrow #4)</td>
+</tr>
+<tr>
+<td><strong>Slug shape</strong>: cylindrical, narrow raised tip, sheath, slime trail</td>
+<td>Wide head, tapering tail (&quot;teardrop&quot;)</td>
+<td><strong>No, reversed</strong></td>
+<td>Narrow leading tip</td>
+</tr>
+<tr>
+<td><strong>Slug motility</strong>: most cells crawl; anterior cells especially</td>
+<td>The interior brakes; only edge robots crawl</td>
+<td>No</td>
+<td>Interior robots pushing forward weakly (Borrow #5)</td>
+</tr>
+<tr>
+<td><strong>Phototaxis / thermotaxis</strong>, toward the surface and away from the feeding zone</td>
+<td>Scent toward &quot;second food&quot;</td>
+<td>Mechanism OK, target wrong</td>
+<td>A target that means &quot;good place to disperse&quot;; sensing at the tip</td>
+</tr>
+<tr>
+<td><strong>Migration vs. culmination switch</strong> (light, ammonia, humidity)</td>
+<td>Starts when the COM is within a distance of the food</td>
+<td>No</td>
+<td>Local cue: the tip senses the gradient has plateaued</td>
+</tr>
+<tr>
+<td><strong>Culmination</strong>: prestalk cells form a stalk and die; prespore cells are lifted</td>
+<td>Uniform LED fade</td>
+<td>Symbolic only</td>
+<td>A sacrificial &quot;stalk&quot; subset with a real job (Borrow #3)</td>
+</tr>
+<tr>
+<td><strong>Spores</strong>: passive dispersal; germinate when food is sensed</td>
+<td>Spores drive apart by dead reckoning to a set distance</td>
+<td>Partly</td>
+<td>Germination gated on sensing food (Borrow #2)</td>
+</tr>
+<tr>
+<td><strong>Cheaters and kin recognition</strong> (polymorphic adhesion proteins such as TgrB1/TgrC1; cheater mutants over-represented in spores)</td>
+<td>None</td>
+<td>n/a</td>
+<td>Authentication / fault tolerance (Borrow #6)</td>
+</tr>
+</tbody>
+</table>
+<h2>Borrow these next</h2>
+<p>Ranked by what I expect each to give the robots, most first.</p>
+<p><strong>1. Excitable pulse relay with a refractory period.</strong> This is the heart of <em>Dictyostelium</em> aggregation, and it suits your constraints better than continuous clicking. Each robot has three states: quiet, firing and refractory. A quiet robot that receives a pulse (a click it hears, or a &quot;pulse&quot; bit passed by touch) fires once after a short delay and then ignores all pulses for a refractory period several times longer than one relay hop. Pulses then travel outward as waves and cannot travel back. A robot gets its direction cue from <em>which way the wave came</em>: for a touch-only robot this is the sector that delivered the pulse first, and for the microphones it is the side whose click arrived first. Either way there is no front/back ambiguity, so the rotate-in-place manoeuvre (<code>v3:240</code>) may disappear. Streams then form for free: a robot moves toward its upstream neighbour, and its downstream neighbour follows it. Let a centre's pulse rate rise with its size and let higher-frequency centres win, and you also get competing-centre resolution, AGENTS.md open question 7. Gregor et al. (already cited) is the right starting point for the threshold and synchronisation dynamics.</p>
+<p><strong>2. Starvation as the trigger, and food-gated germination.</strong> Give each robot a hunger variable that resets when it senses food, or charges, or completes a task, and that rises otherwise. Past a threshold, a robot becomes competent to relay. The first robots to cross a second, higher threshold, or simply chance, become pacemakers. This makes the cycle meaningful in an application: robots spread out and work while resources last, then gather when there is nothing left to do locally, then carry the collective somewhere new. At the end, spores need not drive a fixed dead-reckoned distance. They disperse, and each &quot;germinates&quot; (resumes foraging) only where it senses food, which matches the real spore's behaviour. It also fixes W1 and W8 at once.</p>
+<p><strong>3. Two cell types, a regulated ratio, and a sacrificial stalk.</strong> Let roughly 20% of robots become &quot;prestalk&quot; during aggregation, chosen by a local cue such as arrival order or a random draw tuned to the ratio. Prestalk robots sort to the front, either by moving faster or by obeying a stronger forward rule. They carry the sensing and steering, and at culmination they <em>stay behind</em> as fixed infrastructure: a chain of stationary robots from the old site toward the new one, acting as a landmark, a communication relay line, or a marker of the found resource. The other 80% are the &quot;spores&quot; and leave. A 2D swarm cannot lift anything, but this is the functional point of a stalk: a few individuals give up their mobility so the rest can be delivered elsewhere. Regulation is the important detail. If the slug splits, or prestalk robots fail, prespore robots near the new front should convert to restore the ratio, as each half of a cut slug does.</p>
+<p><strong>4. A persistent tip that organises.</strong> At the moment the front is defined by whichever side faces the scent. In the organism the tip has its own identity: it starts the waves, sets the direction, and a slug without one stalls until it makes another. A small group of front robots could keep a &quot;tip&quot; flag that spreads backward as a gradient (hop count from the tip, which your gossip already supports). The rear robots would then steer by that gradient instead of each sensing the scent. This reduces how many robots need the expensive target sensor, matching phototaxis, where sensing is concentrated at the anterior. It also gives a clean, local rule for starting growth: the tip sees no further improvement in the gradient.</p>
+<p><strong>5. Let the interior crawl.</strong> Replace &quot;interior robots brake&quot; with &quot;interior robots push forward weakly toward the tip.&quot; Biologically this is closer to the truth, and it may reverse the speed-versus-size trend (W6), since thrust would scale with N rather than with the perimeter. I am confident that slug cells are motile throughout. The relative contribution of anterior and posterior cells is still debated, so treat this as a hypothesis to test in simulation.</p>
+<p><strong>6. Kin recognition and cheater resistance.</strong> Real aggregates mostly exclude non-kin through polymorphic adhesion proteins, and cheater strains that avoid the stalk and over-contribute to spores are well documented. For robots the same problem appears as faulty or adversarial units that broadcast false stage rumours. Your rumour rule adopts any larger κ (<code>slugbot.tex:196</code>), so one bad robot could trigger sporulation in everyone. A biological fix is to accept stage changes only from robots you have touched recently, or to require a quorum of touching neighbours. This is lower priority for a first build, but it is a natural robustness section for a full paper.</p>
+<p><strong>7. (Stretch) Self-limiting ammonia-like spacing between slugs.</strong> Slugs release ammonia, which is thought to help orient and space them and to delay culmination. I am moderately confident of the spacing role and less sure of its details. A weak &quot;repel other slugs&quot; signal could keep several slugs from merging, which matters once Borrow #1 yields several centres.</p>
+<h2>Scores</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score (1–5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soundness (claims match evidence)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Significance / potential</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Clarity</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Reproducibility &amp; hand-off</td>
+<td>4 (judged from repo layout; I did not rerun the sweeps)</td>
+</tr>
+<tr>
+<td>Fidelity to the inspiration</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Practicality / buildability</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="panel meta" id="the-postdoc" data-n="6" role="tabpanel"><h2>6. The Postdoc <span style="font-size:16px;color:var(--muted);font-weight:400">· Meta-reviewer</span></h2><p class="aim">Reviews the reviewers and turns them into a plan that lifts the next version to a serious journal.</p><p class="sans" style="font-size:14px"><a href="reviews/06-postdoc-meta.md">This review as Markdown</a></p><p><strong>Reviewer:</strong> The Postdoc (meta-reviewer)  ·  <strong>Recommendation:</strong> Major revision  ·  <strong>Confidence:</strong> 4 / 5</p>
+<h2>The short version</h2>
+<p>The news is better than five reviews make it look. Nobody found a wrong number. Every reviewer who re-ran something got bit-identical results, and I did too. The problem is the words around the numbers. &quot;Touch-only&quot;, &quot;no central planner&quot; and &quot;every run completed&quot; each say more than the code supports, and Reviewer 2 caught all three. The code is easy to fix, and part of the fix is already sitting in your harness. When I ran the v3 slug on the robots' own maps, it was as fast and as long as the oracle slug. You never reported that, and it is the best answer to Reviewer 2's strongest attack. So this is a major revision because of how much needs to change, not because anything is broken. Expect two to three focused weeks. Most of it is honesty work (a sensing contract, outcome metrics, more seeds), plus one or two bold steps toward the biology. Those are what move this from &quot;neat demo&quot; to &quot;a question other labs will want to answer.&quot;</p>
+<h2>Where the reviewers agree</h2>
+<p>All five reviewers, including the Champion, independently converge on six points:</p>
+<ol>
+<li><strong>Reproducibility is excellent.</strong> The Advisor, Reviewer 2, the Champion and the Builder each reproduced committed JSON exactly. The Champion regenerated all of <code>cycle_vs_n.json</code> byte for byte. The design choice where the harness runs the sim's own <code>&lt;script&gt;</code> (<code>experiments/harness.mjs</code>) is praised by everyone. Keep it.</li>
+<li><strong>v3 reads global state that the paper does not disclose.</strong> The Advisor (W2), Reviewer 2 (W1) and the Champion (W5) list largely the same lines: exact food positions at v3:247, 255 and 261, perfect spore dead reckoning at v3:265, and N known a priori at v3:230/248. They disagree only on how much it matters.</li>
+<li><strong>Fig. 2 is an oracle-COM, unicycle result from v1</strong>, and Sec. 4 does not say so (Advisor W6, Reviewer 2 W2, Champion W1).</li>
+<li><strong>The life-cycle &quot;completed&quot; metric is too weak</strong> (Advisor W3, Reviewer 2 W3, Champion W6). Eight runs, two seeds per size, and a <code>done</code> test that cannot fail on outcome.</li>
+<li><strong>The sim's skin does not match the foam</strong> (Advisor W7, Reviewer 2 W10, Builder W2). 0.35 r is 35 mm, while the spec is 5–10 mm.</li>
+<li><strong>The hardware doc has small errors.</strong> The GPIO 48 conflict, &quot;5× slug speed&quot; and the unscripted claim at DESIGN.md:145 were each flagged by three or four reviewers.</li>
+</ol>
+<p>Four reviewers also want &quot;touch-only&quot; softened, and three note that the Eq. 7 test is coarse (no rate points between 0.5 and 2 Hz).</p>
+<h2>Where they disagree, and who's right</h2>
+<p><strong>1. Is the decentralization claim fatally broken (R2) or a set of small leaks (Champion)?</strong>
+Reviewer 2 counts eight global reads and calls the claim &quot;not established&quot;. The Champion calls them minor because COM and blob size come only from the robots' maps. <em>Verdict: the Champion is right about the mechanism and Reviewer 2 is right about the paper.</em> The core of the claim is that the slug runs on maps rather than a true COM, and that survives. I ran a preformed 50-robot slug in v3 for 30 s after a 10 s settle, 3 seeds. On own maps, speed was 0.147–0.149 of wheel speed and length/width (square root of the eigenvalue ratio) 1.51–1.70. Under the oracle, speed was 0.131–0.140 and length/width 1.59–1.64. That is the same direction as the Champion's numbers. Still, the paper's words (&quot;only a noisy direction toward a scent&quot;, &quot;remove the last central component&quot;) are false as written while v3:247/255/261/265 exist. A perspective may simplify. It may not misdescribe its own code. Fix the code, don't argue about the wording.</p>
+<p><strong>2. Is &quot;every run completed&quot; an artefact of the metric?</strong>
+Reviewer 2 says yes, with a table. The Champion calls <code>done</code> &quot;reasonable but should be stated.&quot; <em>Verdict: Reviewer 2 wins, with one nuance.</em> I reproduced R2's numbers myself (n = 50, true COM of slug members to food 2 at the moment the first robot enters grow). Oracle: 4.0 / 4.0 r. Decentralized default: 8.7 / 7.1 r. Decentralized at 0.5 Hz: 12.6 r, and that run <em>finished sooner</em> (done at 160 s vs 284 s for the same seed at 5 Hz). A metric that rewards degraded communication must be replaced. The nuance R2 leaves out: a 50-robot blob has radius about 1.05·√50 ≈ 7.4 r, and the decentralized arrival test measures from the nearest <em>at-food robot</em>, not the food centre (v3:187, 258). So 7–9 r at default is roughly &quot;the blob's front is touching the food&quot;, which is a defensible meaning of arrival. At default, 84–94% of robots were simultaneously in grow in my runs. The 12–17 r cases under bad comms are real failures. Report both arrival distance and fraction grown together, against the oracle.</p>
+<p><strong>3. Is novelty &quot;thin&quot; (R2) or the &quot;real contribution, undersold&quot; (Champion)?</strong>
+<em>Verdict: both are partly right, and the fix is the same either way.</em> R2 is correct that the bib (20 entries, checked) has none of the closest work: relative-measurement graph localization, contact-based aggregation, Swarm-bot/mergeable nervous systems, or Kilobot localization beyond a citation for scale. The Champion is correct that gossiped link-state over <em>physical contact only</em>, in a shared compass frame, driving a migrating collective, is an unusual combination. A novelty statement written against R2's list will probably show a real delta. Without that statement, a hostile reviewer at a journal gets to define the delta for you.</p>
+<p><strong>4. Fidelity to the biology: &quot;name only&quot; (R2) vs &quot;Minor revision&quot; (Naturalist).</strong>
+They agree on the facts and differ on the response. The trigger is inverted: v3:227 spawns food, and the first robot at food clicks (v3:236). The slug's target is wrong, there is no relay wave, and there is no division of labour. R2 treats this as disqualifying. The Naturalist treats it as an opportunity. <em>Verdict: the Naturalist.</em> Your introduction (tex:55) already states the biology correctly, so this is a translation choice you made and should defend or change. The Naturalist's &quot;Borrow&quot; list is also the single best source of <em>new science</em> in the five reviews.</p>
+<p><strong>5. &quot;The collective does nothing useful&quot; (R2 W8).</strong>
+<em>Verdict: out of scope for a perspective, but give it one honest paragraph</em> (see &quot;What to ignore&quot;).</p>
+<p><strong>6. Is mecanum pushability fatal for &quot;interior holds still&quot;?</strong>
+R2 says the drive undermines the rule. The Builder says a braked 50:1 mecanum base resists better than the doc implies and that it should be measured. <em>Verdict: the Builder, the only reviewer with drivetrain experience. Nobody can settle it without a bench test,</em> and that test is already step 1 of your build plan.</p>
+<h2>Checking the reviewers</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Reviewer</th>
+<th>Verified?</th>
+<th>How I checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\gtrsim</code> undefined; Eq. 7 prints without its symbol</td>
+<td>Advisor</td>
+<td><strong>Confirmed</strong></td>
+<td><code>amsmath</code> loaded, <code>amssymb</code> not (tex:5); <code>pdftotext</code> of the PDF shows &quot;this gives f 1.25 Hz&quot;</td>
+</tr>
+<tr>
+<td>v3 steers to exact <code>env.f1</code>/<code>env.f2</code>; head vector <code>env.f2−C</code>; perfect spore odometry; N known</td>
+<td>Adv, R2, Champ</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:247, 255, 261, 265, 230/248 read directly</td>
+</tr>
+<tr>
+<td>Global clock for entry age; absolute wall avoidance; global food-existence checks</td>
+<td>R2</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:181 (<code>t-e.born</code>), 193 and 268 (<code>u.x</code> vs <code>AW</code>), 245/250 (<code>env.f1?</code>, <code>env.f2?</code>)</td>
+</tr>
+<tr>
+<td>Sim always knows the true ID of the neighbour it touches</td>
+<td>Builder</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:221 builds links from <code>U[j].id</code>; gossip only drops messages (v3:224) and never misattributes them</td>
+</tr>
+<tr>
+<td>Fig. 2 uses v1 with a global COM</td>
+<td>R2, Champ, Adv</td>
+<td><strong>Confirmed</strong></td>
+<td><code>run_sweeps.mjs:31,43</code> load v1; v1:135/140 <code>com()</code> over all robots</td>
+</tr>
+<tr>
+<td>v3 own-map slug ≥ oracle slug</td>
+<td>Champion</td>
+<td><strong>Confirmed</strong></td>
+<td>My script <code>/tmp/scratch-postdoc/slug3.mjs</code>: 0.147–0.149 vs 0.131–0.140 of wheel speed (3 seeds)</td>
+</tr>
+<tr>
+<td>Decentralized &quot;arrival&quot; 7–9 r vs 4 r oracle; 0.5 Hz finishes faster</td>
+<td>R2</td>
+<td><strong>Confirmed</strong> (with nuance above)</td>
+<td><code>/tmp/scratch-postdoc/arrive.mjs</code>: 8.7/7.1 vs 4.0/4.0 r; 0.5 Hz: 12.6 r, done 160 s vs 284 s</td>
+</tr>
+<tr>
+<td><code>done</code> cannot fail on outcome; spore ends after 30 s regardless</td>
+<td>Adv, R2</td>
+<td><strong>Confirmed</strong></td>
+<td><code>run_sweeps.mjs:104</code>; v3:270 <code>u.sT&gt;30</code></td>
+</tr>
+<tr>
+<td>Migration distance scales with arena (√N)</td>
+<td>Advisor</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:157 <code>area=P.n*90</code>; <code>spawnFood2</code> requires distance &gt; 0.45·min(AW,AH) (v3:172)</td>
+</tr>
+<tr>
+<td><code>skin</code> = 0.35 r vs 5–10 mm foam</td>
+<td>Adv, R2, Builder</td>
+<td><strong>Confirmed</strong></td>
+<td>v1:88, v3:102; DESIGN.md:28</td>
+</tr>
+<tr>
+<td>Rules survive a thin skin</td>
+<td>Builder</td>
+<td><strong>Confirmed, with a new caveat</strong></td>
+<td>v3 at skin 0.08: speed 0.21–0.23, but length/width fell to 1.33–1.47 (vs 1.51–1.70). Thin skin keeps the slug and costs elongation</td>
+</tr>
+<tr>
+<td>Population s.d.; <code>min(1,know/truth)</code> cap</td>
+<td>Adv, R2, Champ</td>
+<td><strong>Confirmed</strong></td>
+<td><code>harness.mjs:64</code>; <code>run_sweeps.mjs:73</code></td>
+</tr>
+<tr>
+<td>v1 lag slider caps at 0.9, but the headline is at 0.95</td>
+<td>Advisor</td>
+<td><strong>Confirmed</strong></td>
+<td>v1:102</td>
+</tr>
+<tr>
+<td>&quot;At least three&quot; vs <code>max(settle,m)</code>; 70% vs v2 75%; force clip 1.5 not 1</td>
+<td>Adv, R2</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:204 (<code>u.n&gt;=Math.max(P.settle,u.m)</code>); v2:98 <code>thr:75</code>; v3:214 <code>Math.min(1.5,…)</code></td>
+</tr>
+<tr>
+<td>Fig. 4 snapshot picks the robot with the largest map, at slug onset; dead code</td>
+<td>Advisor</td>
+<td><strong>Confirmed</strong></td>
+<td><code>record.mjs</code> ~lines 50–56 (<code>reduce</code> on <code>u.en</code>; empty <code>if (!extra.waited)</code>)</td>
+</tr>
+<tr>
+<td>Fig. 2 y-label clipped</td>
+<td>Adv, Champ</td>
+<td><strong>Confirmed</strong></td>
+<td>Viewed the PNG: &quot;…wheel speed&quot; is cut off</td>
+</tr>
+<tr>
+<td>&quot;We discuss it at the end&quot; is never delivered</td>
+<td>Advisor</td>
+<td><strong>Confirmed</strong></td>
+<td>Conclusion and AI note contain no such discussion</td>
+</tr>
+<tr>
+<td>DESIGN.md: GPIO 48, mux 5 V vs 3V3, single-channel encoders vs position hold, buck efficiency applied to motors, &quot;5× slug speed&quot;</td>
+<td>Adv, R2, Champ, Builder</td>
+<td><strong>Confirmed</strong></td>
+<td>DESIGN.md:88/93, 61/94, 141/151, 58/60, 15</td>
+</tr>
+<tr>
+<td>DESIGN.md:145 &quot;4–5 robot-widths&quot; has no script</td>
+<td>Adv, R2, Champ</td>
+<td><strong>Confirmed</strong></td>
+<td>No script or JSON in <code>experiments/</code> produces it</td>
+</tr>
+<tr>
+<td>Missing related work (graph localization, Gauci, Mathews, Swarm-bot)</td>
+<td>Adv, R2</td>
+<td><strong>Confirmed absent</strong></td>
+<td><code>refs.bib</code> has 20 entries, none of these. Whether each suggested citation exists is unverified (network off); R2 flags its own uncertainty about Umedachi</td>
+</tr>
+<tr>
+<td>Aggregation triggered by food appearing, against biology</td>
+<td>Naturalist, R2</td>
+<td><strong>Confirmed</strong></td>
+<td>v3:227/236; intro tex:55 says the opposite</td>
+</tr>
+<tr>
+<td>Larger <em>Dictyostelium</em> slugs migrate faster (Bonner et al. 1953)</td>
+<td>Naturalist</td>
+<td><strong>Unverified</strong></td>
+<td>Outside my expertise; the Naturalist also flags it</td>
+</tr>
+<tr>
+<td>Velostat strips don't fit the circumference</td>
+<td>Builder</td>
+<td><strong>Arithmetic confirmed, premise unverified</strong></td>
+<td>8×75 mm = 600 mm &gt; π·~175 mm; DESIGN.md does not give a wall diameter</td>
+</tr>
+<tr>
+<td>SparkFun pack is protected / has no balance lead</td>
+<td>Builder</td>
+<td><strong>Unverified</strong></td>
+<td>Needs a datasheet; the Builder flags it too</td>
+</tr>
+<tr>
+<td>ArUco tag about 10 px at 1080p</td>
+<td>Builder</td>
+<td><strong>Unverified</strong> (plausible)</td>
+<td>Depends on camera FOV and mounting height, which are not specified</td>
+</tr>
+<tr>
+<td>n = 120 runs too slow</td>
+<td>R2</td>
+<td><strong>Unverified</strong></td>
+<td>Not re-run; compute budget</td>
+</tr>
+</tbody>
+</table>
+<h2>What to ignore (for now)</h2>
+<ul>
+<li><strong>&quot;Show a task where the collective beats a lone robot&quot; (R2 W8).</strong> This is the right question for a full paper, not a perspective. One paragraph is enough: what touch-only collectives <em>could</em> offer (moving through clutter where line-of-sight fails, a robust shared map, pushing). Cite the Builder's ranked list as future work. Don't run a transport benchmark now.</li>
+<li><strong>&quot;Scale to n ≥ 200&quot; (R2 W7).</strong> Not needed for v2. Report honestly where compute and bandwidth bend (R2's timeout, the Advisor's roughly 20 KB/s per robot), and leave &quot;hundreds&quot; to future work. Raising seeds to 10 matters far more than raising n.</li>
+<li><strong>Full Builder production checklist</strong> (dock, PCB, PTZ tag, LED white current). Good advice for the build, out of scope for the paper. Keep the safety point (protected packs) in DESIGN.md; the rest goes into an issue list.</li>
+<li><strong>The Naturalist's Borrows #6–7</strong> (kin recognition, ammonia spacing). Lovely, but save them for the full paper.</li>
+<li><strong>&quot;One afternoon&quot; as a soundness problem (R2 W11).</strong> It isn't one; it's a framing problem. The Advisor's fix is right: move it to the AI note and write the promised paragraph, or cut the promise.</li>
+<li><strong>&quot;Teardrop shape is reversed&quot; (Naturalist W5)</strong> needs a one-sentence disclaimer, not a redesign.</li>
+<li><strong>The hop-count gradient baseline (Advisor Q2).</strong> It is a good question, but answer it in one paragraph unless you have time left over. The maps are your contribution, and a baseline that beats them would be a different paper.</li>
+</ul>
+<h2>The revision plan</h2>
+<h3>Must do</h3>
+<ol>
+<li><strong>Sensing contract plus code that obeys it.</strong> Write a one-table &quot;what each robot may read&quot; in Sec. 3. Refactor v3 so the per-robot policy takes only an observation object, with a test that fails if the policy reads <code>env</code> or <code>U</code> directly. Gate food steering by <code>P.smell</code> (v3:247, 261). Derive the head direction from noisy local scent, not <code>env.f2−C</code> (v3:255). Add encoder noise to spore odometry (v3:265). Use per-robot clocks for entry age. Replace the global food-existence checks with local timeouts. Either keep known-N and state it, or replace it with a local criterion (see 9). <em>Answers:</em> Adv W2/W14, R2 W1, Champ W5. <em>Effort:</em> L. <em>Done when:</em> the test passes and Figs. 3 and 5 are regenerated from the clean v3.</li>
+<li><strong>Report the v3 own-map vs oracle slug.</strong> Add a table or panel for speed, L/W and head/tail ratio, 10 seeds, at N = 10 and 50. Add a sentence in Sec. 4 stating Fig. 2's provenance (v1, oracle COM, unicycle, scent at infinity). <em>Answers:</em> R2 W2, Adv W6, Champ W1. <em>Effort:</em> S (my 40-line script already does it). <em>Done when:</em> the abstract can say &quot;maps drive the slug as well as an oracle does.&quot;</li>
+<li><strong>Replace &quot;completed&quot; with outcome metrics.</strong> Report true COM–food distance at the onset of grow (vs oracle), maximum fraction simultaneously in grow, number of slug fragments, and stragglers. Use ≥10 seeds per size with sample s.d. or CIs. Normalize migration by distance (report speed). <em>Answers:</em> R2 W3/W7, Adv W3/W4, Champ W6. <em>Effort:</em> M. <em>Done when:</em> a degraded-comms run can visibly fail in Fig. 3.</li>
+<li><strong>Retitle and rescope &quot;touch-only&quot;.</strong> &quot;Touch-First&quot; (Advisor) or &quot;Touch-Gossiped&quot; are both honest. Add an ablation table showing which stage uses which non-touch channel. <em>Answers:</em> R2 W4, Adv W9. <em>Effort:</em> S. <em>Done when:</em> no sentence in the paper claims a sense the robots lack, or hides one they have.</li>
+<li><strong>Related work and novelty statement.</strong> Add the localization-on-graphs, contact-aggregation, Swarm-bot/mergeable-nervous-systems and Ishiguro-group work, plus Kilobot localization. Verify every one of them yourself before citing. End with a three-sentence &quot;what is new here.&quot; Drop or justify the Cricket citation. <em>Answers:</em> R2 W5, Adv W9. <em>Effort:</em> M. <em>Done when:</em> <code>check_refs.py --online</code> passes and a hostile reader can't name an uncited precedent you didn't address.</li>
+<li><strong>Mechanical fixes.</strong> Load <code>amssymb</code> and add a LaTeX-error check to CI. Fix the clipped label, the Fig. 4 selection rule, the 70/75% mismatch, &quot;at least three&quot;, force [0,1], &quot;triples&quot; (→ &quot;nearly fivefold&quot;), and the price framing ($118 camera-assisted to about $158 decentralized). Fix all DESIGN.md errata and either script or delete DESIGN.md:145 and tex:206. <em>Answers:</em> Adv W1/W5/W11–13, R2 W9/W10, Champ W3/W7, Builder W5/W7/W8. <em>Effort:</em> S. <em>Done when:</em> every reviewer's red-pen item is ticked off in a response letter.</li>
+</ol>
+<h3>Should do</h3>
+<ol start="7">
+<li><strong>Make the skin and contact model honest.</strong> Set <code>skin</code> to about 0.08 r by default and add per-sector noise and thresholds. Add a <strong>misidentified-contact rate</strong> to gossip and sweep it next to loss. Note that I found a thin skin preserves the slug but reduces elongation, so report that too. <em>Answers:</em> Builder W1/W2, Adv W7, R2 W10. <em>Effort:</em> M. <em>Done when:</em> Fig. 5 has a &quot;pairing error&quot; panel and the paper states the error rate the hardware must hit.</li>
+<li><strong>Turn Eq. 7 into a tested scaling law.</strong> Script the hop eccentricity (the Advisor, R2 and the Champion all got about 8.5, so it holds up). Add 0.6–1.8 Hz points and vary T and N. Include the republish period. Report bytes/s per robot. <em>Answers:</em> Adv W10/W11, R2 W9, Champ W3/W4. <em>Effort:</em> M. <em>Done when:</em> a plot of the measured knee against h/(2T(1−p)) falls on a line, or honestly doesn't.</li>
+<li><strong>One bold step toward the biology.</strong> Do the Naturalist's Borrow #1: an excitable relay with a refractory period, which DESIGN.md:139 already describes. Pair it with Borrow #2: a starvation/hunger trigger that also gives you a local, N-free aggregation criterion. Retarget the slug to a &quot;dispersal site.&quot; <em>Answers:</em> Naturalist W1–3/W7, R2 W6, Adv &quot;What would make me proud&quot;. <em>Effort:</em> M–L. <em>Done when:</em> you can show (or honestly fail to show) aggregation streams, and the biology-vs-robot table has fewer &quot;No&quot; rows.</li>
+<li><strong>Add a biology-vs-robot table</strong> (the Naturalist has drafted it for you). <em>Effort:</em> S.</li>
+</ol>
+<h3>Nice to have</h3>
+<ol start="11">
+<li>A prestalk/prespore split with a sacrificial &quot;stalk&quot; chain left as a relay line (Naturalist #3). This would make the stalk a behaviour, not an LED.</li>
+<li>A bench test of one bumper sector (force vs ADC curve, 1,000-bump drift) and a mecanum push test, then set <code>skin</code> and <code>brake</code> from them (Builder; R2's &quot;change my mind&quot; list).</li>
+<li>Write the controller as equations and complete the parameter table with physical units (Advisor W8). Split <code>step()</code> into sense / policy / physics; that is item 1 done properly.</li>
+</ol>
+<h2>Reframing the story</h2>
+<p><strong>One-sentence claim:</strong> <em>A swarm whose only shared medium is physical contact can build private maps of its own body good enough to steer a migrating slug as well as an oracle does, and the message rate it needs follows a simple hop-count law.</em></p>
+<p><strong>Framing that survives Reviewer 2:</strong> lead with the touch-gossiped maps and the scaling law, which is your strongest verifiable science. Present the slime-mold life cycle as the <em>testbed and the inspiration</em>, with a candid biology-vs-robot table, not as the claim. State the sensing contract up front, so &quot;decentralized&quot; is something the reader can check rather than take on trust. Give pairing error as the named open risk, with the threshold the hardware must beat. That turns the Builder's critical weakness into your hand-off question. Every claim should be something a degraded run could have falsified.</p>
+<p><strong>Venues (suggestions, check current scope and article types yourself):</strong></p>
+<ul>
+<li><em>Bioinspiration &amp; Biomimetics</em> or <em>Artificial Life</em>. Both suit a bio-inspired perspective that is honest about the biology mapping and ships working models. Artificial Life especially welcomes the Dictyostelium-relay angle if you do item 9.</li>
+<li><em>Swarm Intelligence</em> (Springer) or the ANTS / DARS conference series, once the maps result and the scaling law are solid. That is where the localization and aggregation precedents live and where the delta will be judged fairly.</li>
+<li><em>IEEE RA-L</em>, only after there is bench hardware data. A sim-only version would hit R2-style objections there.</li>
+<li><em>Frontiers in Robotics and AI</em> is a fallback with a perspective article type, if speed matters more than prestige.</li>
+</ul>
+<h2>Note to the author</h2>
+<p>I've been on the receiving end of a Reviewer 2 review like this one, and it stings for about a day. Then you notice that every hit lands on a sentence, not on a result. That's the best kind of major revision to get. Your numbers held up under five people trying to break them, and that almost never happens. The work now is to make the paper say exactly what the code does, then let the code do a bit more of what the organism does. You've already built the machinery for all of it. You'll be fine. Do item 2 first, because seeing your own maps steer the slug is a nice morale boost before the long grind of item 1.</p>
+</section>
+
+<footer class="sans">
+  Reviews published unedited under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  Process: <a href="https://github.com/CorelliaLab/slugbot/blob/main/SELF_REVIEW_TEMPLATE.md">SELF_REVIEW_TEMPLATE.md</a>.
+</footer>
+</main>
+<script>
+function show(n){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on', +p.dataset.n===n);});
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected', t.id==='t'+n);});
+  var tab=document.getElementById('t'+n); if(tab&&tab.scrollIntoView) tab.scrollIntoView({block:'nearest',inline:'center'});
+}
+(function(){
+  var h=location.hash.slice(1), n=1;
+  document.querySelectorAll('.panel').forEach(function(p){ if(p.id===h) n=+p.dataset.n; });
+  show(n);
+})();
+</script>
+</body>
+</html>
