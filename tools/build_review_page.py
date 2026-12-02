@@ -24,9 +24,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REV = ROOT / "reviews"
 
 TITLE = "Slugbot v2: A Touch-First Swarm That Starves, Relays and Migrates Like a Slime Mold"
-DATE = "TODO: date of the v2 self-review"
+DATE = "December 2, 2026"
 MODEL = "Claude Opus 5.5"
-SNAPSHOT = "TODO"  # commit the reviewers saw; set it when the v2 self-review runs
+SNAPSHOT = "769fa99"  # commit the v2 reviewers saw
 
 # number, file, name, role, one-line aim
 REVIEWERS = [
