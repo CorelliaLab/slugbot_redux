@@ -25,9 +25,10 @@ jobs:
           cp -r site/. _site/
           mkdir -p _site/sims && cp sims/*.html _site/sims/
           if [ -f paper/slugbot-perspective.pdf ]; then cp paper/slugbot-perspective.pdf _site/; fi
+          mkdir -p _site/hardware && cp hardware/DESIGN.md hardware/bom.csv _site/hardware/
           if [ -d media ]; then mkdir -p _site/media && cp -r media/. _site/media/; fi
           if [ -d paper/figures ]; then mkdir -p _site/figures && cp paper/figures/*.png _site/figures/ 2>/dev/null || true; fi
-          if [ -d reviews ]; then mkdir -p _site/reviews && cp reviews/*.md _site/reviews/; fi
+          if [ -d reviews ]; then mkdir -p _site/reviews && cp -r reviews/. _site/reviews/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -8,14 +8,18 @@ core,CD74HC4067 16-ch mux breakout,1,6.50,6.50,no,https://www.sparkfun.com/spark
 core,Velostat sheet 280x280 mm (about 1 per 3 robots),0.333,4.95,1.65,no,https://www.adafruit.com/products/1361
 core,Copper foil tape and foam strip,1,2.00,2.00,yes,Hardware store
 core,12-LED NeoPixel ring 37 mm,1,8.95,8.95,no,https://www.adafruit.com/products/1643
-core,2S 7.4 V 1000 mAh LiPo,1,16.95,16.95,no,https://www.sparkfun.com/lithium-ion-battery-1000mah-7-4v.html
+core,2S 7.4 V 1000 mAh pack (check: protection circuit and balance lead),1,16.95,16.95,no,https://www.sparkfun.com/lithium-ion-battery-1000mah-7-4v.html
 core,Mini360 5 V buck converter (10-pack $7.99),1,0.80,0.80,no,https://www.ebay.com/itm/10pcs-Mini360-3A-DC-Voltage-Step-Down-Power-Converter-Buck-Module-3-3V-5V-9V-12V/132416658988
 core,"Switch, connectors, protoboard, wire, resistors",1,5.00,5.00,yes,Any
 core,Chassis plates and bumper ring (printed),1,3.00,3.00,yes,Filament
+core,MCP23008 I2C GPIO expander (mux select lines; keeps encoders in quadrature),1,2.00,2.00,yes,Any (chip or breakout)
+core,2S Li-ion/LiPo protection board (skip if the pack has one built in),1,1.00,1.00,yes,Any
+core_optional,Microswitch bumper fallback (8 per robot),8,0.40,3.20,yes,Any
 camera_mvp_optional,BNO085 IMU,1,29.50,29.50,no,https://www.adafruit.com/products/4754
 decentralized,BNO085 IMU (required),1,29.50,29.50,no,https://www.adafruit.com/products/4754
 decentralized,INMP441 I2S MEMS microphone (5-pack $23.99),2,4.80,9.60,no,https://www.newegg.com/aitrip-inmp441/p/0WF-00AB-00002
 decentralized,Passive piezo buzzer module (5-pack $3.31),1,0.66,0.66,no,https://www.ebay.com/itm/335488344091
+decentralized,4 phototransistors (light direction) + 1 floor reflectance sensor,1,3.00,3.00,yes,Any
 decentralized_optional,IR LED + receiver per sector,8,,,yes,Any (about $8-15 total)
 shared,Spare ESP32-S3 as ESP-NOW gateway (camera MVP),1,15.00,15.00,no,same as above
 shared,1080p wide-angle USB webcam and mount,1,70.00,70.00,yes,Any

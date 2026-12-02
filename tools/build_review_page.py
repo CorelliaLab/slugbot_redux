@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Build the self-review page and combined Markdown from reviews/*.md.
 
+v2 note: the v1 review now lives in reviews/v1/ and site/v1-review.html (kept as published).
+This script is for the next (v2) self-review: put the six new files in reviews/ and set DATE and SNAPSHOT.
+
 Inputs : reviews/01-*.md ... reviews/06-*.md (one file per reviewer, see SELF_REVIEW_TEMPLATE.md)
          site/index.html (its <style> block is reused so both pages match)
 Outputs: reviews/SELF_REVIEW.md  (all reviews in one file, for agents)
@@ -20,10 +23,10 @@ MD = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REV = ROOT / "reviews"
 
-TITLE = "Slugbot: A Touch-Only Swarm That Lives Like a Slime Mold"
-DATE = "December 2, 2026"
+TITLE = "Slugbot v2: A Touch-First Swarm That Starves, Relays and Migrates Like a Slime Mold"
+DATE = "TODO: date of the v2 self-review"
 MODEL = "Claude Opus 5.5"
-SNAPSHOT = "8033e97"  # commit the reviewers saw
+SNAPSHOT = "TODO"  # commit the reviewers saw; set it when the v2 self-review runs
 
 # number, file, name, role, one-line aim
 REVIEWERS = [
@@ -77,7 +80,7 @@ def main():
     md = [f"# Self-review: {TITLE}", "", f"*{DATE} · {MODEL} reviewers, no memory of the project*", "",
           "## How this review was made", "", HOW, "",
           "Per-review files are in this folder; the page version is at "
-          "https://corellialab.github.io/slugbot/review.html. The process is described in "
+          "https://corellialab.github.io/slugbot_redux/review.html. The process is described in "
           "[`SELF_REVIEW_TEMPLATE.md`](../SELF_REVIEW_TEMPLATE.md).", "",
           "## Summary", "", "| # | Reviewer | Role | Recommendation | Confidence |", "| --- | --- | --- | --- | --- |"]
     for r in reviews:
@@ -181,7 +184,7 @@ def main():
 
 <footer class="sans">
   Reviews published unedited under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-  Process: <a href="https://github.com/CorelliaLab/slugbot/blob/main/SELF_REVIEW_TEMPLATE.md">SELF_REVIEW_TEMPLATE.md</a>.
+  Process: <a href="https://github.com/CorelliaLab/slugbot_redux/blob/main/SELF_REVIEW_TEMPLATE.md">SELF_REVIEW_TEMPLATE.md</a>.
 </footer>
 </main>
 <script>

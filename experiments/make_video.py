@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Render the project video from recorded sim runs.
 
-  node experiments/record.mjs        # writes experiments/results/rec_v1.json, rec_v3.json
-  python3 experiments/make_video.py  # writes media/slugbot.mp4 (1280x720, 30 fps, H.264)
+  node experiments/record.mjs        # writes experiments/results/rec_v1.json, rec_v4.json
+  python3 experiments/make_video.py  # writes media/slugbot.mp4 (1280x720, 30 fps, H.264) and media/gifs/*.gif
+
+The section GIFs are cut from the finished video by time; the segment times are tracked while
+rendering, so the GIFs always match the video.
 
 Set SLUGBOT_CREDIT="Idea and direction: Your Name" to put a human credit on the end card.
 """
@@ -23,13 +26,14 @@ OUT = ROOT / "media"
 OUT.mkdir(exist_ok=True)
 W, H, FPS, DPI = 1280, 720, 30, 100
 BOARD, BG, INK, DIM = "#1e1e1e", "#151515", "#ecebe6", "#9a9993"
-LED = {"wander": "#4f7cff", "seek": "#ffb347", "listen": "#b98cff", "heard": "#ffd08a", "join": "#ff6a1f",
-       "slug": "#35d0c0", "grow": "#f2d45c", "spore": "#ff3bd0"}
+LED = {"wander": "#4f7cff", "eat": "#7cd66e", "seek": "#ffb347", "starve": "#a8562a", "listen": "#b98cff", "stream": "#ff6a1f",
+       "slug": "#35d0c0", "grow": "#f2d45c", "stalk": "#ffffff", "spore": "#ff3bd0"}
 V1COL = ["#8f8e88", "#35a7dc", "#f2d45c", "#ff3b7f", "#b98cff", "#5fbf8f"]  # interior, crawl, front, detached, broke, trailing
-STAGES = ["FORAGING", "AGGREGATING", "SLUG", "GROWING STALK", "SPORULATING"]
-STAGE_COL = [LED["wander"], LED["join"], LED["slug"], LED["grow"], LED["spore"]]
-SUB = {0: "Wandering at random, listening", 1: "First robot at the food clicks; listeners steer by sound",
-       2: "Migrating on maps each robot built by touch", 3: "Holding on the food; LEDs fade to white", 4: "Repelling apart to forage again"}
+STAGES = ["FEEDING", "STARVING", "SLUG", "CULMINATING", "STALK & SPORES"]
+STAGE_COL = [LED["eat"], LED["stream"], LED["slug"], LED["grow"], LED["spore"]]
+SUB = {0: "Eating while the food lasts", 1: "Hungry robots relay click pulses; streams form",
+       2: "Crawling to the light on maps each robot built by touch", 3: "Holding in the light; LEDs fade to white",
+       4: "Front robots stay as a stalk; the rest scatter"}
 
 plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"]})
 fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI, facecolor=BG)
@@ -38,7 +42,12 @@ ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "
                       stdin=subprocess.PIPE)
 
 
+FRAMES = [0]
+SEGMENTS = []  # (name, start s, end s), for the GIFs
+
+
 def emit(n=1):
+    FRAMES[0] += n
     fig.canvas.draw()
     buf = bytes(fig.canvas.buffer_rgba())
     for _ in range(n):
@@ -85,11 +94,12 @@ def label(ax, head, sub, col):
 
 
 # ---------------- title ----------------
-card("Slugbot", "A touch-only robot swarm that lives like a slime mold", n=FPS * 3)
+card("Slugbot v2", "A touch-first robot swarm that lives like a slime mold", n=FPS * 3)
 
 # ---------------- part 1: v1 teardrop slug ----------------
 chapter("1", "Touch rules make a slug", "Robots inside hold still; robots on the edge crawl toward the scent")
 v1 = json.loads((RES / "rec_v1.json").read_text())["frames"]
+seg0 = FRAMES[0] / FPS
 cx = cy = None
 for i, f in enumerate(v1):
     us = [u for u in f["u"] if u[2] != 4]
@@ -104,21 +114,25 @@ for i, f in enumerate(v1):
     robots(ax, f["u"], lambda u: V1COL[u[2]])
     label(ax, "TEARDROP SLUG", f"Interior holds (grey) · edge crawls (blue) · front settles (yellow) · t = {f['t']:.0f} s", STAGE_COL[2])
     emit(1)
+SEGMENTS.append(("1-touch-rules-make-a-slug", seg0, FRAMES[0] / FPS, 1))
 emit(FPS)
 
-# ---------------- part 2: v3 life cycle ----------------
-chapter("2", "A full life cycle, no central planner", "Forage · click to gather · migrate · grow · scatter")
-rec = json.loads((RES / "rec_v3.json").read_text())
-AW, AH = rec["AW"], rec["AH"]
+# ---------------- part 2: v4 life cycle ----------------
+chapter("2", "Starve, relay, migrate", "Feed · relay waves pull hungry robots together · crawl to the light · stalk & spores")
+rec = json.loads((RES / "rec_v4.json").read_text())
+AW, AH, HEAR = rec["AW"], rec["AH"], rec["hear"]
+seg0 = FRAMES[0] / FPS
 for f in rec["frames"]:
     ax = board_axes((-AW / 2 - 1, AW / 2 + 1), (-AH / 2 - 7, AH / 2 + 1))
     ax.add_patch(plt.Rectangle((-AW / 2, -AH / 2), AW, AH, facecolor="none", edgecolor="#555", linewidth=1.5))
-    for food in (f.get("f1"), f.get("f2")):
-        if food:
-            ax.add_patch(Circle(food, 2.5, facecolor="#7cd66e", edgecolor="#3e8f3a", linewidth=1))
+    lx, ly = f["lamp"]
+    for k, a in ((2.0, 0.10), (1.4, 0.16), (1.0, 0.26)):
+        ax.add_patch(Circle((lx, ly), rec["siteR"] * k, facecolor="#ffe8a0", edgecolor="none", alpha=a))
+    for x, y, a in f["foods"]:
+        ax.add_patch(Circle((x, y), 2.5 * math.sqrt(max(0.15, a)), facecolor="#7cd66e", edgecolor="#3e8f3a", linewidth=1))
     for u in f["u"]:
-        if u[5] >= 0 and u[5] < 0.9:
-            ax.add_patch(Circle((u[0], u[1]), 1 + u[5] * 10, facecolor="none", edgecolor=LED["join"], alpha=0.55 * (1 - u[5] / 0.9), linewidth=1.2))
+        if 0 <= u[5] < 0.9:
+            ax.add_patch(Circle((u[0], u[1]), 1 + u[5] * HEAR, facecolor="none", edgecolor=LED["stream"], alpha=0.5 * (1 - u[5] / 0.9), linewidth=1.1))
 
     def col(u):
         if u[2] == "grow":
@@ -126,17 +140,22 @@ for f in rec["frames"]:
             return tuple(c + (1 - c) * k for c in c0)
         if u[2] == "spore" and u[4] < 1.5:
             return "#ffffff" if int(u[4] * 6) % 2 else LED["spore"]
-        return LED[u[2]]
+        return LED.get(u[2], "#888888")
     robots(ax, f["u"], col, lw=2.0)
+    for u in f["u"]:
+        if u[7]:
+            ax.add_patch(Circle((u[0], u[1]), 1.5, facecolor="none", edgecolor=LED["stream"], linewidth=1.5))
     label(ax, STAGES[f["lead"]], f"{SUB[f['lead']]} · t = {f['t']:.0f} s", STAGE_COL[f["lead"]])
     emit(1)
+SEGMENTS.append(("2-starve-relay-migrate", seg0, FRAMES[0] / FPS, 2))
 emit(FPS)
 
 # ---------------- part 3: one robot's map ----------------
 chapter("3", "Each robot builds its own map", "Contact lists passed only between touching neighbors")
+seg0 = FRAMES[0] / FPS
 snap = rec["snap"]
-known = {m[0] for m in snap["map"]}
 true = {i: (u[0], u[1]) for i, u in enumerate(snap["u"])}
+known = {m[0] for m in snap["map"] if m[0] in true}
 xs = [true[i][0] for i in known]; ys = [true[i][1] for i in known]
 mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
 span = max(max(xs) - min(xs), (max(ys) - min(ys)) * 16 / 9) / 2 + 6
@@ -146,6 +165,8 @@ for step in range(FPS * 5):
     robots(ax, [snap["u"][i] for i in known], lambda u: LED["slug"], lw=2.0)
     ox, oy = snap["x"], snap["y"]
     for i, dx, dy in snap["map"]:
+        if i not in true:
+            continue
         gx, gy = ox + dx, oy + dy
         tx, ty = true[i]
         px, py = tx + (gx - tx) * k, ty + (gy - ty) * k
@@ -155,18 +176,34 @@ for step in range(FPS * 5):
     ax.add_patch(Circle((me[0], me[1]), 1.4, facecolor="none", edgecolor="#ffffff", linewidth=2.5))
     label(ax, f"ROBOT #{snap['id']}'S MAP", f"Dashed purple = where it thinks robots are · COM off by {snap['comErr']:.1f} robot radii", "#b98cff")
     emit(1)
+SEGMENTS.append(("3-each-robot-builds-its-own-map", seg0, FRAMES[0] / FPS, 1))
 
 # ---------------- end card ----------------
-credit = os.environ.get("SLUGBOT_CREDIT", "")
-small = (credit + "\n" if credit else "") + "Implementation: Claude Opus 5.5 (Anthropic), AI collaborator\nSims, paper and build files: corellialab.github.io/slugbot"
-card("Slugbot", "Pick it up and keep going.", n=FPS * 4, small=small)
+credit = os.environ.get("SLUGBOT_CREDIT", "Idea, direction and review: Von Simmons")
+small = (credit + "\n" if credit else "") + "Implementation: Claude Opus 5.5 (Anthropic), AI collaborator\nSims, paper and build files: corellialab.github.io/slugbot_redux"
+card("Slugbot v2", "Pick it up and keep going.", n=FPS * 4, small=small)
 
 ff.stdin.close()
 ff.wait()
 print("wrote", OUT / "slugbot.mp4")
 
-# GIFs of each section (no title cards), made from the finished video:
-#   ffmpeg -ss 5.2   -to 18.2  -i media/slugbot.mp4 ...  -> media/gifs/1-touch-rules-make-a-slug.gif (1x)
-#   ffmpeg -ss 20.4  -to 56.6  -i media/slugbot.mp4 ...  -> media/gifs/2-life-cycle-no-planner.gif (2x speed)
-#   ffmpeg -ss 58.87 -to 63.85 -i media/slugbot.mp4 ...  -> media/gifs/3-each-robot-builds-its-own-map.gif (+2.5 s hold)
-# Filters: fps=15, scale=640:-1, palettegen max_colors=96 + paletteuse bayer dither. See git history for the exact command.
+# ---------------- section GIFs, cut from the finished video by time ----------------
+GIFS = OUT / "gifs"
+GIFS.mkdir(exist_ok=True)
+for old in GIFS.glob("*.gif"):
+    old.unlink()
+for name, a, b, speed in SEGMENTS:
+    f = f"setpts=PTS/{speed},fps=15,scale=640:-1:flags=lanczos"
+    if name.startswith("3-"):
+        f += ",tpad=stop_mode=clone:stop_duration=2.5"
+    pal = GIFS / "_pal.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", str(OUT / "slugbot.mp4"), "-vf", f + ",palettegen=max_colors=96:stats_mode=diff", str(pal)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", str(OUT / "slugbot.mp4"), "-i", str(pal),
+                    "-lavfi", f + " [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", "-loop", "0", str(GIFS / f"{name}.gif")], check=True)
+    pal.unlink()
+    print(f"gif {name}: {a:.2f}-{b:.2f} s at {speed}x")
+(OUT / "gifs" / "SEGMENTS.txt").write_text("".join(f"{n}\t{a:.2f}\t{b:.2f}\t{s}x\n" for n, a, b, s in SEGMENTS))
+# poster frame: a mid-slug frame of part 2
+_, a2, b2, _ = SEGMENTS[1]
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a2 + 0.62 * (b2 - a2):.3f}", "-i", str(OUT / "slugbot.mp4"), "-frames:v", "1", "-q:v", "3", str(OUT / "poster.jpg")], check=True)
+print("poster", OUT / "poster.jpg")

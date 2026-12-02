@@ -99,7 +99,7 @@ const defs=[
  ['leash','COM leash',0,5,0.1,'Pull toward the COM that grows past the plateau, weaker behind by the tail stretch. Stops pairs of crawlers wandering off together.'],
  ['asym','Head/tail asymmetry',0,4,0.1,'How fast the contact target drops for units behind the COM. 0 = round.'],
  ['tail','Tail stretch',1,5,0.1,'Break distance behind the COM is this many times longer.'],
- ['lag','Tail lag',0,0.9,0.05,'Satisfied units that only want 1 contact crawl this much slower.'],
+ ['lag','Tail lag',0,0.95,0.05,'Satisfied units that only want 1 contact crawl this much slower.'],
  ['gap','Free-gap threshold (sectors)',2,6,1,'A free arc this wide marks a perimeter unit.'],
  ['front','Front threshold',0.3,0.98,0.01,'Outward normal · scent above this means stop.'],
  ['settle','Contacts to settle at front',1,4,1,'A crawler only stops at the front once it touches this many units. 1 grows fingers; 2+ fills in sideways.'],
@@ -140,7 +140,7 @@ function step(dt){
  const C0=com(),rb=Rb(),hl=Math.hypot(S.x-C0.x,S.y-C0.y)||1,hx=(S.x-C0.x)/hl,hy=(S.y-C0.y)/hl;
  for(const u of U){u.f.fill(0);u.cx=0;u.cy=0;u.n=0;geo(u,C0,hx,hy,rb);u.m=opt.com?need(u.dn,u.fw,u.dnb):1}
  for(let i=0;i<N;i++){const a=U[i];for(let j=i+1;j<N;j++){const b=U[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>link*link)continue;if(d2>reach*reach)continue;
-  const d=Math.sqrt(d2)||1e-6,s=Math.min(1.5,(reach-d)/P.skin),ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx);a.n++;b.n++;
+  const d=Math.sqrt(d2)||1e-6,s=Math.min(1,(reach-d)/P.skin),ux=dx/d,uy=dy/d,ang=Math.atan2(dy,dx);a.n++;b.n++;
   let k=((Math.round(wrap(ang-a.th)/SEC)%8)+8)%8;if(s>a.f[k])a.f[k]=s;a.cx+=s*ux;a.cy+=s*uy;
   k=((Math.round(wrap(ang+Math.PI-b.th)/SEC)%8)+8)%8;if(s>b.f[k])b.f[k]=s;b.cx-=s*ux;b.cy-=s*uy}}
  mainN=U.filter(u=>u.st!==4).length||U.length;

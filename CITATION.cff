@@ -1,13 +1,19 @@
 cff-version: 1.2.0
 message: "If this project sparks something for you, please cite it."
-title: "Slugbot: a touch-only swarm that lives like a slime mold"
+title: "Slugbot v2: a touch-first swarm that starves, relays and migrates like a slime mold"
 type: software
 license: MIT
-repository-code: "https://github.com/CorelliaLab/slugbot"
-url: "https://corellialab.github.io/slugbot/"
-date-released: 2026-11-28
+version: "2.0"
+repository-code: "https://github.com/CorelliaLab/slugbot_redux"
+url: "https://corellialab.github.io/slugbot_redux/"
+date-released: 2026-12-02
 authors:
   - family-names: "Simmons"
     given-names: "Von"
     affiliation: "Independent researcher"
   - name: "Claude Opus 5.5 (Anthropic), AI collaborator: implementation, medium reasoning effort"
+references:
+  - type: software
+    title: "Slugbot: a touch-only swarm that lives like a slime mold (perspective v1)"
+    repository-code: "https://github.com/CorelliaLab/slugbot"
+    url: "https://corellialab.github.io/slugbot/"

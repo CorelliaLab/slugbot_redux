@@ -59,7 +59,7 @@ ol{padding-left:1.3em;max-width:72ch}li{margin:6px 0}
 <body>
 <div class="band">
 <h1>Amoeba swarm v3: no central planner</h1>
-<p class="sub">Each robot has an ID and builds its own map of the blob from what its neighbors tell it, and they only talk while touching. Gathering on food works by clicks: the first robot at the food clicks, listeners head toward the sound, and anyone who touches a clicker starts clicking too. Tap a robot to see the map it believes. Tap empty space to drop food.</p>
+<p class="sub"><b>Kept from perspective v1 for comparison; superseded by <a href="v4-relay-cycle.html" style="color:#f2d45c">v4</a>.</b> The v1 self-review found that this version also reads true food positions, a global clock and the swarm size, which the paper did not disclose. v4 fixes that with a sensing contract. Each robot has an ID and builds its own map of the blob from what its neighbors tell it, and they only talk while touching. Gathering on food works by clicks: the first robot at the food clicks, listeners head toward the sound, and anyone who touches a clicker starts clicking too. Tap a robot to see the map it believes. Tap empty space to drop food.</p>
 
 <div class="fig" id="fig"><canvas id="cv"></canvas>
 <div class="hud"><div class="alert" id="alert"><i></i><div><b id="amode">FORAGING</b><br><span id="adet"></span></div></div></div>
